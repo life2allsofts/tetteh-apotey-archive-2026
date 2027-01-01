@@ -1,0 +1,92 @@
+[
+  {
+    "id": "zenodo:25836411",
+    "source": "Grid Optimization Paper v1.0.1 (Zenodo, Jan 2026)",
+    "sectionAnchor": "research",
+    "text": "Title: Bridging the Desktop-Mobile Divide: Regional Optimization of Ghana's National Grid for Mobile and Web Applications. DOI: 10.5281/zenodo.25836411 (v1.0.1 editorial update; original v1.0.0 release is 10.5281/zenodo.18133088). MIT License, 490 control points, 34 benchmarks, archived in Software Heritage and indexed in OpenAIRE. Root cause of the apparent desktop-mobile discrepancy in EPSG:2136 (desktop 900,000 m vs mobile/web 274,291.3 m) was a feet-to-metre conversion artifact (900,000 Ghana feet ≈ 274,320 m), not a broken parameter set. Findings: published parameters achieve 1.3 m RMS in the Western Region but degrade to 61.7 m RMS in the Upper East; Greater Accra optimization delivered 70% improvement (6.9 m to 2.1 m RMS); dual-app strategy (published coast, optimized inland); cadastral verification reduced from 2-3 hours to 30 seconds. Before finding this, Isaac had 5+ failed Ghana Grid converter attempts with no version control or tests."
+  },
+  {
+    "id": "zenodo:18133088",
+    "source": "Grid Optimization Paper v1.0.0 Original Release (Zenodo, Jan 2, 2026)",
+    "sectionAnchor": "research",
+    "text": "Original January 2, 2026 release of Bridging the Desktop-Mobile Divide on Zenodo under DOI 10.5281/zenodo.18133088. Archived for historical citation traceability and superseded by the v1.0.1 editorial clarification (DOI 10.5281/zenodo.25836411)."
+  },
+  {
+    "id": "paper:terrainforge",
+    "source": "TerrainForge Manuscript (Jul 2026, pub in prep 2027)",
+    "sectionAnchor": "research",
+    "text": "Title: A Survey-Constrained Computational Terrain Model for Ghana (TerrainForge). Extracted from the IDW and fractal DEM engine inside the Crisis Geospatial Analyzer and constrained to authoritative SMD control points. Spherical IDW anchored strictly at benchmarks (short-circuit at d <= 0.1 m) plus deterministic multi-frequency synthesis in sparse regions. Validated in QGIS against 9 independent SMD benchmarks in Accra Cantonment: TerrainForge MAE 0.217 m vs SRTM 2.620 m; RMSE 0.270 m vs SRTM 2.630 m (nearly 10x improvement); mean bias +0.038 m vs SRTM +2.620 m; max residual 0.432 m vs 2.960 m. Distance decay: 0.006 m residual at 51.5 m from control node SS 66; 0.174 m at 161 m. 43/43 unit tests passing. Limitations: N=9 pilot on a low-relief coastal plain only; Aburi Ridge and forest canopy untested. Publication paused in July 2026 for capstone leadership; resuming in 2027 with N > 100 and side-by-side Kriging."
+  },
+  {
+    "id": "proposal:cadastre",
+    "source": "ITA-Cadastral-Studio DSR Proposal (Aug–Dec 2026)",
+    "sectionAnchor": "research",
+    "text": "Title: Bridging the Field-to-Cadastre Divide: Design and Evaluation of an Integrated Web GIS and Cadastral CAD Platform Using Design Science Research (Peffers et al., 2007). Formerly named MapForge, born Aug 24, 2026 during the Licensed Surveyors Refresher Course when AutoCAD failed to open for a client site plan. Stack: React, TypeScript, Leaflet, Proj4js, Vite. Ghana Technical Guidelines (2008)-formatted cadastral plans, EPSG:2136 + WGS84 input, CSV/map/phone GNSS capture, PDF/PNG/DXF export, 103 unit tests, v3.3.7, MIT License, 105 deployments. Four-tier status maintained: implemented, demonstrated, experimentally validated, under development. Physical printing remains under development. Explicit non-claim: not the first GIS-plus-CAD platform. Formal DSR evaluation pending in 2027."
+  },
+  {
+    "id": "tooling:feb2026",
+    "source": "Malware Classifier ai-tooling.md (Feb 19, 2026)",
+    "sectionAnchor": "method",
+    "text": "Malware Classifier 3-day solo sprint (Feb 17–19, 2026) for Quantic MSSE. Parallel multi-chat orchestration with 3 concurrent DeepSeek chats to circumvent the 128k context window: Chat 1 Generator (scripts, CV, Flask), Chat 2 Integrator (merging modules), Chat 3 Debugger (fresh context to break circular reasoning). Tool split: DeepSeek AI 97%, ChatGPT 2% (zero-input bias test test_model_prior.py and edge cases), GitHub Copilot 1% (17 HTML inputs). Outcome: caught and fixed 14 data-leakage sources including temporal date leakage; final held-out accuracy 98.03% with bias correction (threshold 0.6, factor 0.55). Deployed to HF Spaces Feb 28, 2026."
+  },
+  {
+    "id": "tooling:mar2026",
+    "source": "Acme Policy Assistant ai-tooling.md (Mar 26, 2026)",
+    "sectionAnchor": "method",
+    "text": "Acme Policy Assistant (Mar 26, 2026) for Quantic MSSE. Coursework RAG over 15 synthetic policy documents (110 chunks) with SentenceTransformer all-MiniLM-L6-v2, ChromaDB, Flask, OpenRouter, and 30-question eval. 4-chat topology: Primary Core, RAG Pipeline, Web App, CI/CD Deploy. Tool split: DeepSeek AI 85%, ChatGPT 10% (LangChain/langsmith conflicts, numpy incompatibility, huggingface_hub==0.20.3, HF pre-receive hook rejection of .env.example), GitHub Copilot 5%. Quote: 'Effective AI tooling involves not only tool selection but also workflow design that works within technological constraints while maintaining human oversight.' Clearly labeled coursework on synthetic data."
+  },
+  {
+    "id": "tooling:jun2026",
+    "source": "AI Ghana Grid Converter ai-tooling.md (Jun 2026)",
+    "sectionAnchor": "method",
+    "text": "AI Ghana Grid Converter MSSE Capstone (June–July 2026). Team: Isaac Tetteh-Apotey (Product Owner, ~150 hrs), Chemi Omani (~120 hrs, UK), Emmanuel Okomolehin (~120 hrs, US). 3-chat topology: Frontend UI/UX (14 ES modules), Backend AI/API, CI/CD Deploy. Tool split: DeepSeek AI 80%, ChatGPT 15% (path resolution, Docker, HF git push deployment), GitHub Copilot 5%. Features: ±0.33 ft Ghana Grid/WGS84 conversion via pyproj, Isolation Forest anomaly detector (423 real Lands Commission control points + 15,000 synthetic valid + 6,000 synthetic anomalies; 100% validation accuracy), Tesseract deed-plan OCR (saving 15-20 min/plan), Gaussian Process accuracy predictor (490 points), 96 tests. Graded 4/5 report and 5/5 presentation."
+  },
+  {
+    "id": "capstone:faculty",
+    "source": "Capstone Faculty Feedback (Jul 2026)",
+    "sectionAnchor": "method",
+    "text": "Verbatim faculty feedback on the AI Ghana Grid Converter capstone (4/5 report, 5/5 presentation): 'It is not entirely clear why a whole application is needed for a relatively commodity function such as co-ordinate conversion. Additionally, training an anomaly detection model would be considered an ML feature, rather than an AI feature.' Isaac accepted both critiques: Ghana's grid degrades from 1.3 m RMS coast to 61.7 m RMS inland so validated regional conversion is not a generic commodity; and the anomaly detector is indeed ML, which motivated building the grounded RAG layer in the Crisis Geospatial Analyzer."
+  },
+  {
+    "id": "project:analyzer",
+    "source": "Ghana Crisis Geospatial Analyzer v2.4.2 (Dec 12, 2026)",
+    "sectionAnchor": "projects",
+    "text": "Full-stack RAG-grounded Gemini system (React 19, TypeScript, Tailwind v4, Leaflet, Express, @google/genai). Covers 17 flood zones, 16 regions / 216 districts NADMO safe-haven dataset, and historical floods 2015–2025. Production resilience: 100-entry LRU cache, exponential backoff on 5xx, 429 quota fast-fail, structured error propagation, 21 offline-safe tests, Docker CI/CD to Hugging Face Spaces. Important caveats: 'simulated climate scenarios' are stress-test multipliers for planning, not forecasts; and its DEM (elevation.ts) is the pre-validation IDW + fractal version, not TerrainForge's 0.217 m MAE constrained model."
+  },
+  {
+    "id": "hf:spaces",
+    "source": "11 Hugging Face Spaces Inventory (Feb–Dec 2026)",
+    "sectionAnchor": "projects",
+    "text": "All 11 Hugging Face Spaces shipped by Tetteh-Apotey in 2026: (1) Malware Classifier (2026-02-28, ML), (2) Café Fausse (2026-03-06, Web), (3) Acme Policy Assistant (2026-04-15, RAG), (4) Where In The Bible AI (2026-04-16, AI), (5) Land Use Classifier (2026-05-12, ML EuroSAT), (6) GeoAI Monitoring System (2026-05-13, ML EuroSAT), (7) AI-Bible-Mate (2026-05-21, AI, Google AI Professional Certificate final project), (8) Health RAG Demo (2026-05-31, RAG clinical — 2 ms is in-memory retrieval latency and 80%+ is on a small evaluation set), (9) Electrical Proposal Generator (2026-06-02, Utility), (10) AI Ghana Coordinate Converter (2026-07-09, Capstone), (11) Ghana Crisis Geospatial Analyzer (2026-12-12, RAG Gemini Geospatial). Overall overlapping counts: 47 GitHub repos, 23 Google AI Studio apps (0 remixes), 11 HF Spaces."
+  },
+  {
+    "id": "hf:eurosat-may2026",
+    "source": "EuroSAT ResNet-18 Pipeline (May 12–13, 2026)",
+    "sectionAnchor": "projects",
+    "text": "ResNet-18 CNN trained in PyTorch on the public EuroSAT satellite dataset. Pipeline: 224x224 input, random horizontal/vertical flips, 20-degree rotation, color jitter, ImageNet normalization, 80/20 train/val split, Adam lr=0.001, ReduceLROnPlateau (patience 3, factor 0.5), 20 epochs, best checkpoint by validation accuracy, device fallback MPS -> CUDA -> CPU. Deployed to two HF Spaces: Land-Use-Classifier (May 12) and GeoAI-Monitoring-System (May 13). Demonstrates classical ML pipeline engineering on a public benchmark, not Ghana-specific accuracy."
+  },
+  {
+    "id": "timeline:aug2026",
+    "source": "August 2026 Pivot & Gh-CORS-Checker",
+    "sectionAnchor": "timeline",
+    "text": "On 21 August 2026 Isaac was shortlisted for the Licensed Surveyors Refresher Course (SMD, Lands Commission, held 24 Aug–4 Sep at CSIR-STEPRI). Two professional apps emerged directly from questions at that course: MapForge / ITA-Cadastral-Studio (AutoCAD failed to open for a client site plan) and Gh-CORS-Checker (colleague asked distance to nearest CORS and whether an intermediate control point was required). August was Isaac's busiest Vercel month with 85 deployments (232 total in 2026; 105 on Cadastral Studio — framed honestly as process texture, not outcomes)."
+  },
+  {
+    "id": "timeline:dec2026",
+    "source": "Professional Milestones & Licence No. 520 (Dec 16, 2026)",
+    "sectionAnchor": "reflection",
+    "text": "Licensed Land Surveyor, Republic of Ghana, Licence No. 520, issued 16 December 2026 by the Lands Commission (Survey and Mapping Division) under the Survey Act 1962 (Act 127) and Lands Commission Act 2008 (Act 767). Path: shortlisted 21 Aug, refresher 24 Aug–4 Sep (CSIR-STEPRI), exam 7–11 Sep, oral interview 28 Sep–2 Oct, licence 16 Dec. MSc Software Engineering conferred 13 August 2026 by Quantic School of Business & Technology (Parchment-verified). Google AI Professional Certificate (Coursera, 7 courses, verified May 16, 2026). Member, Ghana Institution of Surveyors (GhIS). Software Development Intern at Populos Data working on populos-supabase-sandbox (91% PLpgSQL, numbered sbx_NNN prototypes, named reviewers, NDA)."
+  },
+  {
+    "id": "goals:2027",
+    "source": "2027 Goals & Honest Reflection",
+    "sectionAnchor": "reflection",
+    "text": "The defining metric Isaac returns to from 2026 is zero — zero licensed surveyors in Ghana currently using his software in the field. 2027 is about turning zero into one. Goals: publish the TerrainForge paper and expand validation to N > 100 (Aburi Ridge, forest canopy) plus side-by-side Kriging; execute the DSR evaluation for ITA-Cadastral-Studio and get v1.0 into another licensed surveyor's office; release ITA-Gh-Surveyor GPS on the Play Store; study formal geodetic computation from first principles, production RAG evaluation, and a systems language (Rust or Go); deliver a first conference talk to surveyors; make one open-source geospatial library contribution; write more and ship less; maintain one 'boring' monitoring pipeline running for 12 months."
+  },
+  {
+    "id": "numbers:2026",
+    "source": "2026 Summary Metrics",
+    "sectionAnchor": "overview",
+    "text": "Verified 2026 counts: 47 GitHub repositories (includes failures), 23 Google AI Studio apps (100% original, 0 remixes), 11 Hugging Face Spaces (overlapping subsets, not separate portfolios), 13M AI Studio tokens, 33,866 agent steps, 494 GitHub contributions, 490 control points / 34 benchmarks in Grid Optimization study, 423 control points training capstone anomaly detector, 14 data-leakage sources fixed in Malware Classifier, 103 tests in ITA-Cadastral-Studio, 43 tests in TerrainForge, 21 offline-safe tests in Crisis Analyzer, 96 tests in capstone, 16 regions / 216 districts in NADMO dataset, 5+ failed pre-MSSE converters. Process texture only: 232 Vercel deployments, 105 Cadastral Studio deployments."
+  }
+]

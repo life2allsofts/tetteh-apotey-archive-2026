@@ -1,0 +1,13 @@
+[
+  { "index": 1, "name": "Malware Classifier", "date": "2026-02-28", "tag": "ML", "notes": "98.03% held-out accuracy after 14 leakage fixes", "url": "https://huggingface.co/spaces/Tetteh-Apotey/Malware-Classifier" },
+  { "index": 2, "name": "Café Fausse", "date": "2026-03-06", "tag": "Web", "notes": "Full-stack web application coursework", "url": "https://huggingface.co/Tetteh-Apotey" },
+  { "index": 3, "name": "Acme Policy Assistant", "date": "2026-04-15", "tag": "RAG", "notes": "15 synthetic policy docs, 110 chunks, 30-Q eval", "url": "https://huggingface.co/spaces/Tetteh-Apotey/Acme-Policy-Assistant" },
+  { "index": 4, "name": "Where In The Bible AI", "date": "2026-04-16", "tag": "AI", "notes": "Early interactive AI exploration", "url": "https://huggingface.co/Tetteh-Apotey" },
+  { "index": 5, "name": "Land Use Classifier", "date": "2026-05-12", "tag": "ML · EuroSAT", "notes": "PyTorch ResNet-18 on public EuroSAT dataset", "url": "https://huggingface.co/spaces/Tetteh-Apotey/Land-Use-Classifier" },
+  { "index": 6, "name": "GeoAI Monitoring System", "date": "2026-05-13", "tag": "ML · EuroSAT", "notes": "Second deployment of EuroSAT ResNet-18 pipeline", "url": "https://huggingface.co/spaces/Tetteh-Apotey/GeoAI-Monitoring-System" },
+  { "index": 7, "name": "AI-Bible-Mate", "date": "2026-05-21", "tag": "AI", "notes": "Google AI Professional Certificate final project", "url": "https://huggingface.co/spaces/Tetteh-Apotey/AI-Bible-Mate" },
+  { "index": 8, "name": "Health RAG Demo", "date": "2026-05-31", "tag": "RAG · clinical", "notes": "2 ms in-memory retrieval; small eval set", "url": "https://huggingface.co/Tetteh-Apotey" },
+  { "index": 9, "name": "Electrical Proposal Generator", "date": "2026-06-02", "tag": "Utility", "notes": "Practical document drafting utility", "url": "https://huggingface.co/Tetteh-Apotey" },
+  { "index": 10, "name": "AI Ghana Coordinate Converter", "date": "2026-07-09", "tag": "Geospatial · Capstone", "notes": "3-person capstone with OCR + anomaly detection", "url": "https://huggingface.co/spaces/Tetteh-Apotey/AI-Ghana-Coordinate-Converter" },
+  { "index": 11, "name": "Ghana Crisis Geospatial Analyzer", "date": "2026-12-12", "tag": "RAG · Gemini · Geospatial", "notes": "v2.4.2 with grounded RAG, LRU cache & 21 tests", "url": "https://tetteh-apotey-crisis-geospatial-analyzer.hf.space/" }
+]

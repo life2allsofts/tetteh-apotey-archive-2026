@@ -1,0 +1,294 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Loader2, RotateCcw, Send, X } from 'lucide-react';
+import corpusData from '../../data/corpus.json';
+import { useRagAssistant } from '../../hooks/useRagAssistant';
+import type { CorpusChunk } from '../../types';
+
+const corpusIndex = new Map<string, CorpusChunk>(
+  (corpusData as CorpusChunk[]).map((c) => [c.id, c])
+);
+
+const SUGGESTED_QUESTIONS = [
+  'How did TerrainForge outperform SRTM?',
+  'What was the false easting discrepancy in Ghana Grid?',
+  'How did parallel multi-chat work on the Malware Classifier?',
+  'What are Isaac’s goals for 2027?',
+  'Which 11 Spaces were deployed to Hugging Face?',
+];
+
+interface AssistantDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  onNavigateToSection: (sectionAnchor: string) => void;
+}
+
+export function AssistantDrawer({ open, onClose, onNavigateToSection }: AssistantDrawerProps) {
+  const { messages, isLoading, ask, clear } = useRagAssistant();
+  const [input, setInput] = useState('');
+  const endRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 100);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      window.clearTimeout(focusTimer);
+    };
+  }, [open, onClose]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isLoading]);
+
+  if (!open) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = input.trim();
+    if (!trimmed) return;
+    setInput('');
+    await ask(trimmed);
+  };
+
+  const handleCitationClick = (sourceId: string) => {
+    const chunk = corpusIndex.get(sourceId);
+    const anchor = chunk?.sectionAnchor ?? 'overview';
+    onNavigateToSection(anchor);
+    if (window.innerWidth < 768) {
+      onClose();
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="assistant-drawer-title"
+      onClick={onClose}
+    >
+      <aside
+        className="flex h-full w-full max-w-lg flex-col border-l shadow-xl"
+        style={{
+          backgroundColor: 'var(--bg-elevated)',
+          borderColor: 'var(--border-strong)',
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div
+          className="flex items-start justify-between gap-4 border-b px-5 py-4"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          <div>
+            <h2
+              id="assistant-drawer-title"
+              className="font-display text-xl font-medium"
+              style={{ color: 'var(--text)' }}
+            >
+              Ask the 2026 Archive
+            </h2>
+            <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+              Grounded retrieval with citations across papers, tooling logs, and milestones.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {messages.length > 0 && (
+              <button
+                type="button"
+                onClick={clear}
+                className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-md border cursor-pointer transition-colors"
+                style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+                aria-label="Clear conversation"
+                title="Clear conversation"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-md border cursor-pointer transition-colors"
+              style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
+              aria-label="Close assistant"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Message stream */}
+        <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
+          {messages.length === 0 ? (
+            <div className="space-y-5">
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                This assistant answers strictly from the pre-chunked 2026 archive corpus using
+                server-side Gemini grounded retrieval, returning inline source references that jump
+                directly to the corresponding section.
+              </p>
+
+              <div className="space-y-2">
+                <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                  Try a question
+                </p>
+                <div className="flex flex-col gap-2">
+                  {SUGGESTED_QUESTIONS.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => ask(q)}
+                      disabled={isLoading}
+                      className="flex min-h-[42px] items-center justify-between gap-2 rounded-md border px-3.5 py-2 text-left text-xs font-medium transition-colors cursor-pointer"
+                      style={{
+                        borderColor: 'var(--border)',
+                        backgroundColor: 'var(--bg-subtle)',
+                        color: 'var(--text)',
+                      }}
+                    >
+                      <span>{q}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
+              >
+                <span className="mb-1 font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                  {msg.role === 'user' ? 'You' : 'Archive Assistant'} · {msg.timestamp}
+                  {msg.cached ? ' · Cached' : ''}
+                  {msg.confidence ? ` · Confidence: ${msg.confidence}` : ''}
+                </span>
+
+                {msg.error ? (
+                  <div
+                    className="w-full rounded-md border p-3.5 text-xs leading-relaxed"
+                    style={{
+                      borderColor: 'var(--border-strong)',
+                      backgroundColor: 'var(--bg-subtle)',
+                      color: 'var(--warn-text)',
+                    }}
+                  >
+                    <p>{msg.error}</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const lastUser = [...messages].reverse().find((m) => m.role === 'user');
+                        if (lastUser) ask(lastUser.text);
+                      }}
+                      className="mt-2.5 min-h-[34px] rounded-sm border px-3 text-xs font-medium cursor-pointer"
+                      style={{ borderColor: 'var(--border-strong)', color: 'var(--text)' }}
+                    >
+                      Retry question
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    className={`max-w-[92%] rounded-md border px-4 py-3 text-sm leading-relaxed ${
+                      msg.role === 'user' ? 'text-right' : 'text-left'
+                    }`}
+                    style={{
+                      backgroundColor:
+                        msg.role === 'user' ? 'var(--accent-soft)' : 'var(--bg-subtle)',
+                      borderColor: 'var(--border)',
+                      color: 'var(--text)',
+                    }}
+                  >
+                    <p className="whitespace-pre-wrap">{msg.text}</p>
+
+                    {msg.citations && msg.citations.length > 0 && (
+                      <div
+                        className="mt-3 flex flex-wrap items-center gap-2 border-t pt-2.5"
+                        style={{ borderColor: 'var(--border)' }}
+                      >
+                        <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                          Sources:
+                        </span>
+                        {msg.citations.map((cid) => (
+                          <button
+                            key={cid}
+                            type="button"
+                            onClick={() => handleCitationClick(cid)}
+                            className="inline-flex min-h-[28px] items-center gap-1 rounded-sm border px-2 font-mono text-[11px] transition-opacity hover:opacity-80 cursor-pointer"
+                            style={{
+                              borderColor: 'var(--border-strong)',
+                              backgroundColor: 'var(--bg-elevated)',
+                              color: 'var(--accent)',
+                            }}
+                            title={`Jump to section for ${cid}`}
+                          >
+                            {cid}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+
+          {isLoading && (
+            <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+              <Loader2 className="h-4 w-4 animate-spin" style={{ color: 'var(--accent)' }} />
+              Working on it......
+            </div>
+          )}
+
+          <div ref={endRef} />
+        </div>
+
+        {/* Input form */}
+        <form
+          onSubmit={handleSubmit}
+          className="border-t px-5 py-4"
+          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
+        >
+          <div className="flex items-center gap-2">
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about papers, metrics, or milestones…"
+              maxLength={500}
+              disabled={isLoading}
+              className="min-h-[42px] flex-1 rounded-md border px-3.5 text-sm outline-none transition-colors focus:border-[var(--accent)]"
+              style={{
+                borderColor: 'var(--border-strong)',
+                backgroundColor: 'var(--bg-elevated)',
+                color: 'var(--text)',
+              }}
+              aria-label="Ask the 2026 archive a question"
+            />
+            <button
+              type="submit"
+              disabled={isLoading || input.trim().length < 3}
+              className="inline-flex min-h-[42px] min-w-[44px] items-center justify-center rounded-md px-3.5 text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+              style={{
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-contrast)',
+              }}
+              aria-label="Send question"
+            >
+              <Send className="h-4 w-4" />
+            </button>
+          </div>
+          <p className="mt-2 text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+            Answers are restricted to the 2026 archive corpus and do not constitute legal or
+            statutory survey advice.
+          </p>
+        </form>
+      </aside>
+    </div>
+  );
+}

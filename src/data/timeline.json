@@ -1,0 +1,202 @@
+[
+  {
+    "id": "tl-pre-msse",
+    "date": "2025-09-01",
+    "displayDate": "Pre-2026",
+    "quarter": "pre-2026",
+    "title": "Five or more failed Ghana Grid coordinate converters",
+    "summary": "Built converter after converter without version control, tests, or commit history.",
+    "details": "Each attempt failed on a logic error that could not be traced back to what changed. Rebuilding replaced debugging. The experience became the direct catalyst for the January 2026 investigation: you cannot debug what you cannot trace, and you cannot research what you cannot reproduce.",
+    "category": "research",
+    "statusLabel": "Foundational failure",
+    "sourceId": "zenodo:25836411"
+  },
+  {
+    "id": "tl-jan-paper-v100",
+    "date": "2026-01-02",
+    "displayDate": "Jan 2, 2026",
+    "quarter": "Q1",
+    "title": "Grid Optimization paper v1.0.0 published on Zenodo",
+    "summary": "First DOI'd study on Ghana's National Grid across 490 control points and 34 benchmarks.",
+    "details": "Published under MIT License (DOI 10.5281/zenodo.18133088), archived in Software Heritage, and indexed in OpenAIRE. Documented how published Ghana Grid parameters achieve 1.3 m RMS in the Western Region but degrade to 61.7 m RMS in the Upper East, while Greater Accra optimization reduced RMS by 70% (6.9 m to 2.1 m). Later clarified in v1.0.1 (DOI 10.5281/zenodo.25836411) that the apparent false easting discrepancy (900,000 ft vs 274,291.3 m) was a feet-to-metre conversion artifact, not a parameter error.",
+    "category": "research",
+    "statusLabel": "Published · v1.0.1 clarified",
+    "sourceId": "zenodo:25836411",
+    "link": {
+      "label": "DOI 10.5281/zenodo.25836411",
+      "url": "https://doi.org/10.5281/zenodo.25836411"
+    }
+  },
+  {
+    "id": "tl-feb-malware",
+    "date": "2026-02-17",
+    "displayDate": "Feb 17–19, 2026",
+    "quarter": "Q1",
+    "title": "Malware Classifier 3-day solo sprint & 3-chat orchestration",
+    "summary": "First documented parallel multi-chat run: Generator, Integrator, and Debugger.",
+    "details": "Initial model accuracy came back suspiciously high. Rather than shipping it, Isaac audited the preprocessing pipeline with a fresh Debugger chat and uncovered 14 data-leakage sources (including temporal leakage in date features). Final held-out test accuracy settled at 98.03% with bias correction (threshold 0.6, calibration factor 0.55). Deployed to Hugging Face Spaces on Feb 28.",
+    "category": "ai",
+    "statusLabel": "Implemented · 14 leaks fixed",
+    "sourceId": "tooling:feb2026",
+    "link": {
+      "label": "HF Space",
+      "url": "https://huggingface.co/spaces/Tetteh-Apotey/Malware-Classifier"
+    }
+  },
+  {
+    "id": "tl-mar-acme",
+    "date": "2026-03-26",
+    "displayDate": "Mar 26, 2026",
+    "quarter": "Q1",
+    "title": "Acme Policy Assistant — 4-chat RAG architecture",
+    "summary": "Expanded parallel multi-chat orchestration to 4 concurrent specialized sessions.",
+    "details": "Coursework RAG pipeline over 15 synthetic company policy documents split into 110 indexed chunks with ChromaDB, SentenceTransformer embeddings (all-MiniLM-L6-v2), Flask web app, CI/CD Docker pipeline, and a 30-question evaluation framework. Tool split: DeepSeek 85%, ChatGPT 10%, GitHub Copilot 5%. Deployed to Hugging Face Spaces on Apr 15.",
+    "category": "ai",
+    "statusLabel": "Demonstrated · coursework",
+    "sourceId": "tooling:mar2026",
+    "link": {
+      "label": "HF Space",
+      "url": "https://huggingface.co/spaces/Tetteh-Apotey/Acme-Policy-Assistant"
+    }
+  },
+  {
+    "id": "tl-may-eurosat",
+    "date": "2026-05-12",
+    "displayDate": "May 12–13, 2026",
+    "quarter": "Q2",
+    "title": "EuroSAT ResNet-18 satellite classifiers shipped",
+    "summary": "PyTorch CNN training pipeline deployed to Land-Use-Classifier and GeoAI-Monitoring-System.",
+    "details": "Trained on the public EuroSAT satellite dataset with 224x224 inputs, flips, 20-degree rotation, color jitter, ImageNet normalization, 80/20 split, Adam (lr=0.001), ReduceLROnPlateau, 20 epochs, validation-accuracy checkpointing, and MPS/CUDA/CPU fallback. Kept explicitly distinct from generative RAG systems and Ghana-specific datasets.",
+    "category": "ai",
+    "statusLabel": "Demonstrated · classical ML",
+    "sourceId": "hf:eurosat-may2026",
+    "link": {
+      "label": "Land Use Classifier",
+      "url": "https://huggingface.co/spaces/Tetteh-Apotey/Land-Use-Classifier"
+    }
+  },
+  {
+    "id": "tl-may-google-cert",
+    "date": "2026-05-16",
+    "displayDate": "May 16, 2026",
+    "quarter": "Q2",
+    "title": "Google AI Professional Certificate verified (Coursera)",
+    "summary": "Completed 7 courses culminating in AI-Bible-Mate (shipped May 21).",
+    "details": "Built AI-Bible-Mate with React 19, Express, and Gemini featuring dynamic question generation, scholar chat, AI flashcards, 5 progressive quiz levels, and voice-guided accessibility.",
+    "category": "credential",
+    "statusLabel": "Verified credential",
+    "sourceId": "hf:spaces",
+    "link": {
+      "label": "AI-Bible-Mate Space",
+      "url": "https://huggingface.co/spaces/Tetteh-Apotey/AI-Bible-Mate"
+    }
+  },
+  {
+    "id": "tl-may-health-rag",
+    "date": "2026-05-31",
+    "displayDate": "May 31, 2026",
+    "quarter": "Q2",
+    "title": "Health RAG Demo & Utility Spaces deployed",
+    "summary": "Clinical RAG demo (May 31) followed by Electrical Proposal Generator (Jun 2).",
+    "details": "Explored grounded clinical retrieval (2 ms in-memory retrieval latency; 80%+ accuracy on a small evaluation set — explicitly qualified) before shifting full attention to the MSSE capstone.",
+    "category": "build",
+    "statusLabel": "Demonstrated",
+    "sourceId": "hf:spaces"
+  },
+  {
+    "id": "tl-jul-capstone",
+    "date": "2026-07-10",
+    "displayDate": "Jun–Jul 10, 2026",
+    "quarter": "Q3",
+    "title": "AI Ghana Grid Converter capstone submitted (4/5 & 5/5)",
+    "summary": "Led an international 3-person team (Ghana, UK, US) as Product Owner.",
+    "details": "12-week delivery plan using a 3-chat topology (Frontend / Backend AI+API / Deploy). Delivered ±0.33 ft conversion, Isolation Forest anomaly detector (423 real Lands Commission points + 15k valid / 6k synthetic anomalies, 100% validation accuracy), deed-plan OCR parser, and Gaussian Process accuracy predictor (490 points). Graded 4/5 report and 5/5 presentation. Verbatim faculty critique ('commodity function', 'ML not AI') became the design brief for the Crisis Analyzer's grounded RAG layer.",
+    "category": "ai",
+    "statusLabel": "Graded · 4/5 & 5/5",
+    "sourceId": "capstone:faculty",
+    "link": {
+      "label": "HF Space",
+      "url": "https://huggingface.co/spaces/Tetteh-Apotey/AI-Ghana-Coordinate-Converter"
+    }
+  },
+  {
+    "id": "tl-jul-terrainforge",
+    "date": "2026-07-15",
+    "displayDate": "Jul 15, 2026",
+    "quarter": "Q3",
+    "title": "TerrainForge manuscript completed (publication paused)",
+    "summary": "Survey-constrained IDW terrain model achieved 0.217 m MAE vs SRTM's 2.620 m.",
+    "details": "Validated in QGIS against 9 independent SMD benchmarks in Accra Cantonment: RMSE 0.270 m (10x better than SRTM 2.630 m), mean bias +0.038 m, max residual 0.432 m. Distance decay matched theory (0.006 m at 51.5 m from SS 66; 0.174 m at 161 m). 43/43 unit tests passing. Limitations documented honestly (N=9 coastal plain pilot). Publication paused to finish capstone; resuming 2027.",
+    "category": "research",
+    "statusLabel": "Pilot validated · 2027 pub",
+    "sourceId": "paper:terrainforge"
+  },
+  {
+    "id": "tl-aug-msc",
+    "date": "2026-08-13",
+    "displayDate": "Aug 13, 2026",
+    "quarter": "Q3",
+    "title": "MSc Software Engineering conferred (Quantic)",
+    "summary": "Parchment-verified degree completed while working full-time in geomatics.",
+    "details": "Combined five solo 3-day course sprints (February–May) with a 12-week international capstone team (Ghana, UK, US). Conferred by Quantic School of Business & Technology.",
+    "category": "credential",
+    "statusLabel": "Conferred & verified",
+    "sourceId": "timeline:dec2026"
+  },
+  {
+    "id": "tl-aug-shortlist",
+    "date": "2026-08-21",
+    "displayDate": "Aug 21, 2026",
+    "quarter": "Q3",
+    "title": "Shortlisted — Licensed Surveyors Refresher Course",
+    "summary": "SMD, Lands Commission selection leading into the CSIR-STEPRI course (Aug 24–Sep 4).",
+    "details": "Followed by written/practical examinations (Sep 7–11) and oral interviews (Sep 28–Oct 2) under the Survey Act 1962 (Act 127).",
+    "category": "licence",
+    "statusLabel": "Shortlisted",
+    "sourceId": "timeline:dec2026"
+  },
+  {
+    "id": "tl-aug-pivot",
+    "date": "2026-08-24",
+    "displayDate": "Aug 24, 2026",
+    "quarter": "Q3",
+    "title": "MapForge (ITA-Cadastral-Studio) & Gh-CORS-Checker born",
+    "summary": "Two professional tools built from two real questions during the refresher course.",
+    "details": "When AutoCAD failed to open on a laptop with a client CSV waiting, MapForge (later ITA-Cadastral-Studio, 103 tests, v3.3.7) was born. When a colleague asked how far his site was from the nearest CORS and whether an intermediate control point was needed, Gh-CORS-Checker was born. August peaked at 85 Vercel deployments.",
+    "category": "build",
+    "statusLabel": "Implemented & demonstrated",
+    "sourceId": "proposal:cadastre",
+    "link": {
+      "label": "ITA-Cadastral-Studio",
+      "url": "https://ita-cadastral-studio.vercel.app"
+    }
+  },
+  {
+    "id": "tl-dec-analyzer",
+    "date": "2026-12-12",
+    "displayDate": "Dec 12, 2026",
+    "quarter": "Q4",
+    "title": "Ghana Crisis Geospatial Analyzer v2.4.2 shipped",
+    "summary": "Production RAG-grounded Gemini system with 21 offline-safe tests and resilient error handling.",
+    "details": "Retrieves nearest Ghanaian flood basin and historical context (2015–2025), injects terrain/population/infrastructure metrics, and requires strict JSON schema output. Ships with 100-entry LRU cache, exponential backoff on 5xx, and 429 quota fast-fail. Climate scenarios are stress-test multipliers, not forecasts; DEM is pre-validation (distinct from TerrainForge's 0.217 m MAE constrained model).",
+    "category": "ai",
+    "statusLabel": "Implemented · v2.4.2",
+    "sourceId": "project:analyzer",
+    "link": {
+      "label": "Live HF Space",
+      "url": "https://tetteh-apotey-crisis-geospatial-analyzer.hf.space/"
+    }
+  },
+  {
+    "id": "tl-dec-licence",
+    "date": "2026-12-16",
+    "displayDate": "Dec 16, 2026",
+    "quarter": "Q4",
+    "title": "Licensed Land Surveyor — Licence No. 520 issued",
+    "summary": "Republic of Ghana, Lands Commission (Survey and Mapping Division).",
+    "details": "Issued under the Survey Act 1962 (Act 127) and Lands Commission Act 2008 (Act 767). Every geospatial application in this archive is now built by someone legally responsible for the boundaries those tools compute.",
+    "category": "licence",
+    "statusLabel": "Issued · No. 520",
+    "sourceId": "timeline:dec2026"
+  }
+]

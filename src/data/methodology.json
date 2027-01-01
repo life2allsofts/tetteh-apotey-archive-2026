@@ -1,0 +1,85 @@
+[
+  {
+    "id": "malware",
+    "project": "Malware Classifier",
+    "date": "Feb 17–19, 2026",
+    "topologyLabel": "3-Chat Parallel Sprint",
+    "summary": "Three concurrent DeepSeek sessions operated under a single human orchestrator during a 3-day solo MSSE sprint to stay inside the 128k context window.",
+    "chats": [
+      { "id": "c1", "label": "Chat 1", "role": "Generator", "focus": "Core scripts, CV training, Flask app structure" },
+      { "id": "c2", "label": "Chat 2", "role": "Integrator", "focus": "Merging modules, resolving feature mismatches" },
+      { "id": "c3", "label": "Chat 3", "role": "Debugger", "focus": "Fresh context to break circular reasoning & audit leakage" }
+    ],
+    "toolSplit": [
+      { "tool": "DeepSeek AI", "percent": 97, "function": "Architecture, preprocessing, CV, Flask" },
+      { "tool": "ChatGPT", "percent": 2, "function": "Zero-input bias testing & edge cases" },
+      { "tool": "GitHub Copilot", "percent": 1, "function": "IDE autocomplete for 17 feature inputs" }
+    ],
+    "outcome": "Caught and remediated 14 data-leakage sources; delivered 98.03% held-out accuracy with calibration (threshold 0.6, factor 0.55) in 3 days.",
+    "keyLesson": "Fresh context in Chat 3 prevented circular debugging loops when initial validation scores looked suspiciously high.",
+    "effortNote": "Solo 3-day sprint (~29 hours across setup, data cleaning, CV, leakage audit, Flask UI, testing, and docs).",
+    "sourceId": "tooling:feb2026"
+  },
+  {
+    "id": "acme",
+    "project": "Acme Policy Assistant",
+    "date": "Mar 26, 2026",
+    "topologyLabel": "4-Chat Specialized RAG",
+    "summary": "Expanded to four specialized concurrent sessions to handle ingestion, embeddings, ChromaDB retrieval, Flask web UI, and Docker/HF deployment.",
+    "chats": [
+      { "id": "c1", "label": "Chat 1", "role": "Primary Core", "focus": "Directory layout, ingestion, embeddings" },
+      { "id": "c2", "label": "Chat 2", "role": "RAG Pipeline", "focus": "ChromaDB, top-k retrieval, OpenRouter generation" },
+      { "id": "c3", "label": "Chat 3", "role": "Web App", "focus": "Flask factory, routes, expandable citations UI" },
+      { "id": "c4", "label": "Chat 4", "role": "CI/CD Deploy", "focus": "GitHub Actions, Dockerfile, HF pre-receive fixes" }
+    ],
+    "toolSplit": [
+      { "tool": "DeepSeek AI", "percent": 85, "function": "Core architecture, 15 synthetic policies, RAG" },
+      { "tool": "ChatGPT", "percent": 10, "function": "LangChain/langsmith conflicts & HF hook fixes" },
+      { "tool": "GitHub Copilot", "percent": 5, "function": "Flask route patterns & inline hints" }
+    ],
+    "outcome": "RAG pipeline over 15 synthetic policy documents (110 chunks) with a 30-question evaluation harness and automated CI/CD deployment.",
+    "keyLesson": "Effective AI tooling involves not only tool selection but also workflow design that works within technological constraints while maintaining human oversight.",
+    "effortNote": "Solo sprint (~24 hours total across RAG pipeline, corpus, web UI, CI/CD, debugging, and docs).",
+    "sourceId": "tooling:mar2026"
+  },
+  {
+    "id": "capstone",
+    "project": "AI Ghana Grid Converter",
+    "date": "June 2026 (Capstone)",
+    "topologyLabel": "3-Chat Team Build",
+    "summary": "Combined parallel multi-chat specialization with a 3-person international engineering team (Ghana, UK, US) led by Isaac as Product Owner.",
+    "chats": [
+      { "id": "c1", "label": "Chat 1", "role": "Frontend UI/UX", "focus": "14 ES modules, dark mode sync, favorites" },
+      { "id": "c2", "label": "Chat 2", "role": "Backend AI/API", "focus": "pyproj engine, Isolation Forest, OCR, GP predictor" },
+      { "id": "c3", "label": "Chat 3", "role": "CI/CD Deploy", "focus": "Docker multi-stage build, Git push to HF Spaces" }
+    ],
+    "toolSplit": [
+      { "tool": "DeepSeek AI", "percent": 80, "function": "Core engine, ML models, frontend/backend" },
+      { "tool": "ChatGPT", "percent": 15, "function": "Path resolution, Docker fixes, code review" },
+      { "tool": "GitHub Copilot", "percent": 5, "function": "Line-level syntax & formatting" }
+    ],
+    "outcome": "±0.33 ft conversion, 100% validation accuracy on Isolation Forest (423 real control points + 15k/6k synthetic), deed OCR, 96 tests. Graded 4/5 report, 5/5 presentation.",
+    "keyLesson": "Solo sprints maximize speed; international teamwork exercises delegation, readable documentation, and alignment across time zones.",
+    "effortNote": "12-week plan · Team split: Isaac ~150 hrs · Chemi ~120 hrs · Emmanuel ~120 hrs.",
+    "sourceId": "tooling:jun2026"
+  },
+  {
+    "id": "analyzer",
+    "project": "Ghana Crisis Geospatial Analyzer",
+    "date": "Jun–Dec 2026",
+    "topologyLabel": "Production Grounded RAG",
+    "summary": "Transitioned from coursework multi-chat prototyping into a full-stack server-side Gemini RAG architecture with deterministic offline tests.",
+    "chats": [
+      { "id": "c1", "label": "Layer 1", "role": "Corpus Retriever", "focus": "Nearest flood basin + 2015–2025 event context" },
+      { "id": "c2", "label": "Layer 2", "role": "Gemini Proxy", "focus": "Strict JSON schema via @google/genai" },
+      { "id": "c3", "label": "Layer 3", "role": "Resilience & QA", "focus": "100-entry LRU cache, 5xx backoff, 429 fast-fail" }
+    ],
+    "toolSplit": [
+      { "tool": "Gemini API", "percent": 100, "function": "Server-side grounded RAG with strict JSON schema" }
+    ],
+    "outcome": "v2.4.2 shipped Dec 12 with 21 offline-safe unit/API tests, structured error propagation to UI, and Docker CI/CD to HF Spaces.",
+    "keyLesson": "The hard part is not calling an LLM — it is grounding it, citing sources, and failing honestly when quota runs out.",
+    "effortNote": "This archive's own assistant reuses the exact same retrieval -> JSON -> cache -> fast-fail pattern.",
+    "sourceId": "project:analyzer"
+  }
+]

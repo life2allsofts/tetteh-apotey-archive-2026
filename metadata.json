@@ -1,0 +1,6 @@
+{
+  "name": "tetteh-apotey-archive-2026",
+  "description": "An interactive 2026 year-in-review archive documenting Isaac Tetteh-Apotey's transition from Geomatics Engineer and Licensed Land Surveyor to AI & Software Engineer, featuring a grounded Gemini RAG assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
