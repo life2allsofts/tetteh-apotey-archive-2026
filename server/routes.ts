@@ -107,7 +107,7 @@ export function createArchiveRouter(options?: {
           .join('\n');
 
         res.json({
-          answer: `The archive assistant is slow right now (timed out after 20s). Here are the closest matching archive passages directly from the corpus:\n\n${excerptList}`,
+          answer: `The archive assistant is slow right now (timed out after 30s). Here are the closest matching archive passages directly from the corpus:\n\n${excerptList}`,
           citations: retrieved.slice(0, 3).map((chunk) => chunk.id),
           confidence: 'low',
           retrievedSources,

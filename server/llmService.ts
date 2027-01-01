@@ -222,7 +222,7 @@ export async function askGroundedGemini(
   const validSourceIds = new Set(chunks.map((c) => c.id));
   const maxRetries = options?.maxRetries ?? 1;
   const baseDelayMs = options?.baseDelayMs ?? 500;
-  const timeoutMs = options?.timeoutMs ?? 20_000;
+  const timeoutMs = options?.timeoutMs ?? 30_000;
 
   let lastError: unknown;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {

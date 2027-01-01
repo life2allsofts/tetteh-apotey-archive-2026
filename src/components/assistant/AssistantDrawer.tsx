@@ -265,7 +265,7 @@ export function AssistantDrawer({ open, onClose, onNavigateToSection }: Assistan
               </div>
               {elapsedSeconds >= 6 && (
                 <p className="pl-6 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  Still waiting for Gemini — will show matching archive passages automatically at 20s.
+                  Still waiting for Gemini — will show matching archive passages automatically at 30s.
                 </p>
               )}
             </div>

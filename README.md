@@ -485,7 +485,7 @@ question about the 2026 archive. Return valid JSON matching the requested schema
 ### Failure Handling
 
 - **Low-latency thinking config** — passes `generation_config: { thinking_level: "minimal" }` on `gemini-helium` (default `"high"` adds substantial latency on extractive RAG Q&A).
-- **20s timeout & graceful source fallback** — if Gemini stalls beyond 20 seconds, `/api/ask` returns `degraded: true` with excerpts and clickable links to the matching retrieved corpus passages rather than hanging.
+- **30s timeout & graceful source fallback** — if Gemini stalls beyond 30 seconds, `/api/ask` returns `degraded: true` with excerpts and clickable links to the matching retrieved corpus passages rather than hanging. Raised from 20s to 30s after production variance showed a 12.1s warm success alongside a 20.1s cold-start/slow-call timeout.
 - **LRU cache** (`100` entries, normalized query key) — prevents repeat quota burn.
 - **Exponential backoff** on transient `5xx` errors (`maxRetries = 1`, `baseDelayMs = 500ms`).
 - **`429` fast-fail** — returns a structured rate-limit message with no retries.
@@ -495,7 +495,8 @@ question about the 2026 archive. Return valid JSON matching the requested schema
 ### Observed behavior (live archive)
 
 - **Grounded answer with citation:** "How did TerrainForge outperform SRTM?" → cites `[paper:terrainforge]`, reports MAE 0.217 m vs 2.620 m, includes the N=9 pilot limitation unprompted, confidence: `high`.
-- **Refusal to fabricate (pre-clarification run):** "What was the false easting discrepancy?" → stated the passages did not explicitly use the term `"false easting"`, then answered the intent from `[zenodo:25836411]` at confidence: `medium`. *(Explicit `"false easting"` terminology clarification has now been added to `zenodo:25836411` in `src/data/corpus.json` — re-test on prod to confirm `high` confidence and direct quote.)*
+- **Direct terminology & clarification (post-corpus update, prod 12:35):** "What was the false easting discrepancy in Ghana Grid?" → cites `[zenodo:25836411]`, explicitly addresses the `"false easting"` discrepancy in EPSG:2136 (900,000 m vs 274,291.3 m) as a feet-to-metre conversion artifact (900,000 Ghana feet ≈ 274,320 m), **12.1s**, confidence: `high`. *(Prior to the terminology sentence, it honestly noted the term was absent and answered at confidence: `medium`.)*
+- **Graceful timeout fallback verified (prod 12:32, pre-30s bump):** Same query hit the old 20s cutoff (`20.1s · Source fallback · Confidence: low`) and returned real corpus excerpts with clickable `[zenodo:25836411]`, `[tooling:jun2026]`, and `[numbers:2026]` links rather than hanging or failing with a stack trace. Timeout raised to **30s** to cover cold starts and model variance.
 - **Multi-source synthesis:** "What are Isaac's goals for 2027?" → cites `[goals:2027]`, `[paper:terrainforge]`, and `[proposal:cadastre]`, opens with the zero-surveyor framing, and covers publish / validate / ship / learn / career / habits, confidence: `high`.
 
 ### Indexed Corpus Sources (15)
@@ -644,7 +645,7 @@ npm test        # node --import tsx --test server/tests/*.test.ts
 
 | Suite | Tests | Coverage |
 | :--- | :---: | :--- |
-| `server/tests/llm.test.ts` | 5 | Schema parsing & invalid-citation filtering, 503 retry with backoff, 429 fast-fail (no retry), structured `MISSING_API_KEY` error, clean 20s timeout without retry |
+| `server/tests/llm.test.ts` | 5 | Schema parsing & invalid-citation filtering, 503 retry with backoff, 429 fast-fail (no retry), structured `MISSING_API_KEY` error, clean 30s timeout without retry |
 | `server/tests/rag.test.ts` | 4 | Top-1 retrieval accuracy for "false easting discrepancy" (`zenodo:25836411`), "TerrainForge MAE" (`paper:terrainforge`), "Licence No. 520" (`timeline:dec2026`), and "EuroSAT ResNet-18" (`hf:eurosat-may2026`) |
 
 ---
