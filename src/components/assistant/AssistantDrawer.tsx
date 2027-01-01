@@ -25,8 +25,22 @@ interface AssistantDrawerProps {
 export function AssistantDrawer({ open, onClose, onNavigateToSection }: AssistantDrawerProps) {
   const { messages, isLoading, ask, clear } = useRagAssistant();
   const [input, setInput] = useState('');
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const endRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!isLoading) {
+      setElapsedSeconds(0);
+      return;
+    }
+    const startedAt = Date.now();
+    setElapsedSeconds(0);
+    const interval = window.setInterval(() => {
+      setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [isLoading]);
 
   useEffect(() => {
     if (!open) return;
@@ -166,6 +180,10 @@ export function AssistantDrawer({ open, onClose, onNavigateToSection }: Assistan
                 <span className="mb-1 font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
                   {msg.role === 'user' ? 'You' : 'Archive Assistant'} · {msg.timestamp}
                   {msg.cached ? ' · Cached' : ''}
+                  {msg.degraded ? ' · Source fallback' : ''}
+                  {typeof msg.elapsedMs === 'number'
+                    ? ` · ${(msg.elapsedMs / 1000).toFixed(1)}s`
+                    : ''}
                   {msg.confidence ? ` · Confidence: ${msg.confidence}` : ''}
                 </span>
 
@@ -238,9 +256,18 @@ export function AssistantDrawer({ open, onClose, onNavigateToSection }: Assistan
           )}
 
           {isLoading && (
-            <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
-              <Loader2 className="h-4 w-4 animate-spin" style={{ color: 'var(--accent)' }} />
-              Working on it......
+            <div className="space-y-1 text-xs" style={{ color: 'var(--text-muted)' }}>
+              <div className="flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" style={{ color: 'var(--accent)' }} />
+                <span className="font-mono tabular-nums">
+                  Working on it...... {elapsedSeconds > 0 ? `${elapsedSeconds}s` : ''}
+                </span>
+              </div>
+              {elapsedSeconds >= 6 && (
+                <p className="pl-6 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  Still waiting for Gemini — will show matching archive passages automatically at 20s.
+                </p>
+              )}
             </div>
           )}
 

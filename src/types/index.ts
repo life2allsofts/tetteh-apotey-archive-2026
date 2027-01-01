@@ -126,6 +126,8 @@ export interface AssistantResponse {
   confidence: 'high' | 'medium' | 'low';
   retrievedSources: AssistantCitation[];
   cached?: boolean;
+  degraded?: boolean;
+  elapsedMs?: number;
 }
 
 export interface ChatMessage {
@@ -136,6 +138,8 @@ export interface ChatMessage {
   retrievedSources?: AssistantCitation[];
   confidence?: 'high' | 'medium' | 'low';
   cached?: boolean;
+  degraded?: boolean;
+  elapsedMs?: number;
   error?: string;
   timestamp: string;
 }

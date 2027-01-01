@@ -101,6 +101,11 @@ export function createGeminiClient(apiKey: string): LlmClientLike {
         model: 'gemini-helium',
         input: prompt,
         system_instruction: systemInstruction,
+        // Default thinking_level on gemini-helium is "high", which adds 20-60s latency
+        // on simple extractive RAG queries. Use "minimal" for fast grounded JSON.
+        generation_config: {
+          thinking_level: 'minimal',
+        },
         store: false,
         response_format: {
           type: 'text',
@@ -166,6 +171,31 @@ export function parseStructuredPayload(rawJson: string, validSourceIds: Set<stri
   return { answer, citations, confidence };
 }
 
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(
+        new AiServiceError(
+          `The archive assistant timed out after ${Math.round(timeoutMs / 1000)}s.`,
+          504,
+          'TIMEOUT',
+          false
+        )
+      );
+    }, timeoutMs);
+
+    promise
+      .then((value) => {
+        clearTimeout(timer);
+        resolve(value);
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
 export async function askGroundedGemini(
   query: string,
   chunks: RetrievedChunk[],
@@ -173,6 +203,7 @@ export async function askGroundedGemini(
     client?: LlmClientLike;
     maxRetries?: number;
     baseDelayMs?: number;
+    timeoutMs?: number;
   }
 ): Promise<RagLlmPayload> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -189,16 +220,28 @@ export async function askGroundedGemini(
 
   const prompt = buildGroundedPrompt(query, chunks);
   const validSourceIds = new Set(chunks.map((c) => c.id));
-  const maxRetries = options?.maxRetries ?? 2;
-  const baseDelayMs = options?.baseDelayMs ?? 300;
+  const maxRetries = options?.maxRetries ?? 1;
+  const baseDelayMs = options?.baseDelayMs ?? 500;
+  const timeoutMs = options?.timeoutMs ?? 20_000;
 
   let lastError: unknown;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const attemptStart = Date.now();
     try {
-      const rawJson = await client.generateGroundedJson(SYSTEM_INSTRUCTION, prompt);
-      return parseStructuredPayload(rawJson, validSourceIds);
+      const rawJson = await withTimeout(
+        client.generateGroundedJson(SYSTEM_INSTRUCTION, prompt),
+        timeoutMs
+      );
+      const parsed = parseStructuredPayload(rawJson, validSourceIds);
+      console.log(`[llmService] ok attempt=${attempt + 1} modelMs=${Date.now() - attemptStart}`);
+      return parsed;
     } catch (error) {
       lastError = error;
+      console.warn(
+        `[llmService] error attempt=${attempt + 1} modelMs=${Date.now() - attemptStart} code=${
+          error instanceof AiServiceError ? error.code : getHttpStatus(error) ?? 'UNKNOWN'
+        }`
+      );
 
       if (error instanceof AiServiceError && !error.retryable) {
         throw error;

@@ -7,7 +7,7 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 [![Google AI](https://img.shields.io/badge/Google%20AI-Grounded%20RAG-orange)](https://ai.google.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.x-blue)](https://www.typescriptlang.org/)
-[![Tests](https://img.shields.io/badge/tests-8%20offline--safe-success)](server/tests/)
+[![Tests](https://img.shields.io/badge/tests-9%20offline--safe-success)](server/tests/)
 [![Status](https://img.shields.io/badge/status-implemented%20%C2%B7%20demonstrated%20%C2%B7%20validated-blue)](#research-three-papers-one-thread)
 
 > **Screenshot pending:** Once committed, add `public/screenshots/hero-qgis-validation.png` (and uncomment/restore the hero image embed). Until local screenshots are added, the live app renders interactive inline SVG validation plates (TerrainForge DEM vs SRTM and Ghana Grid EPSG:2136 RMS error) so there are no broken images.
@@ -100,7 +100,7 @@ Actual stack implemented in this repository (contrasted with the earlier planned
 | **AI / RAG** | `@google/genai` (`^2.4.0`), `ai.interactions.create` (`gemini-helium`), TF-IDF cosine similarity | Server-side grounded JSON schema (`store: false`), with `User-Agent: aistudio-build`. |
 | **Backend (API)** | Express 4 (`server.ts`, Node 22 + `tsx` in dev) | Mounts Vite middleware in dev, serves `dist/` in production, handles `/api/ask` and `/api/health`. |
 | **Icons** | Lucide React (`^0.546.0`) | Consistent affordance-only iconography. |
-| **Testing** | Node built-in `node:test`, `node:assert/strict`, `tsx` | 8 deterministic, offline-safe unit tests (`rag.test.ts`, `llm.test.ts`). No Supertest dependency required. |
+| **Testing** | Node built-in `node:test`, `node:assert/strict`, `tsx` | 9 deterministic, offline-safe unit tests (`rag.test.ts`, `llm.test.ts`). No Supertest dependency required. |
 | **Environment** | `dotenv` (`^17.2.3`) | Server-side `GEMINI_API_KEY` and `APP_URL` loaded from `.env`. |
 
 ---
@@ -284,7 +284,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     DEV["Local dev<br/>npm run dev (tsx server.ts)"] --> LINT["npm run lint<br/>tsc --noEmit"]
-    LINT --> TEST["npm test<br/>node:test (8 tests)"]
+    LINT --> TEST["npm test<br/>node:test (9 tests)"]
     TEST --> BUILD["npm run build<br/>vite build -> dist/"]
     BUILD --> START["NODE_ENV=production<br/>npm start (node server.ts)"]
     START --> DEPLOY["Host / Zip Deploy<br/>Port 3000"]
@@ -310,7 +310,7 @@ tetteh-apotey-archive-2026/
 │   ├── llmService.ts                       # @google/genai wrapper (Interactions API)
 │   ├── routes.ts                           # Express router: POST /api/ask, GET /api/health
 │   └── tests/
-│       ├── llm.test.ts                     # Mocked Gemini resilience tests (4 tests)
+│       ├── llm.test.ts                     # Mocked Gemini resilience tests (5 tests)
 │       └── rag.test.ts                     # Retrieval accuracy tests (4 tests)
 ├── src/
 │   ├── components/
@@ -484,11 +484,19 @@ question about the 2026 archive. Return valid JSON matching the requested schema
 
 ### Failure Handling
 
+- **Low-latency thinking config** — passes `generation_config: { thinking_level: "minimal" }` on `gemini-helium` (default `"high"` adds substantial latency on extractive RAG Q&A).
+- **20s timeout & graceful source fallback** — if Gemini stalls beyond 20 seconds, `/api/ask` returns `degraded: true` with excerpts and clickable links to the matching retrieved corpus passages rather than hanging.
 - **LRU cache** (`100` entries, normalized query key) — prevents repeat quota burn.
-- **Exponential backoff** on transient `5xx` errors (up to 2 retries).
+- **Exponential backoff** on transient `5xx` errors (`maxRetries = 1`, `baseDelayMs = 500ms`).
 - **`429` fast-fail** — returns a structured rate-limit message with no retries.
 - **Missing API key (`503`) / auth error (`403`)** — explicitly propagated via `AiServiceError` so the UI never fakes or masks responses.
 - **Strict citation filtering** — any hallucinated citation ID outside the retrieved chunk set is stripped before returning to the client.
+
+### Observed behavior (live archive)
+
+- **Grounded answer with citation:** "How did TerrainForge outperform SRTM?" → cites `[paper:terrainforge]`, reports MAE 0.217 m vs 2.620 m, includes the N=9 pilot limitation unprompted, confidence: `high`.
+- **Refusal to fabricate (pre-clarification run):** "What was the false easting discrepancy?" → stated the passages did not explicitly use the term `"false easting"`, then answered the intent from `[zenodo:25836411]` at confidence: `medium`. *(Explicit `"false easting"` terminology clarification has now been added to `zenodo:25836411` in `src/data/corpus.json` — re-test on prod to confirm `high` confidence and direct quote.)*
+- **Multi-source synthesis:** "What are Isaac's goals for 2027?" → cites `[goals:2027]`, `[paper:terrainforge]`, and `[proposal:cadastre]`, opens with the zero-surveyor framing, and covers publish / validate / ship / learn / career / habits, confidence: `high`.
 
 ### Indexed Corpus Sources (15)
 
@@ -528,7 +536,7 @@ This section mirrors the content rendered in the web app. The DEV post is the na
 | **3 → 4 → 3** | Parallel chat topologies across three documented runs |
 | **47 / 23 / 11** | GitHub repositories / Google AI Studio apps / Hugging Face Spaces |
 | **13M** | Tokens written in AI Studio; 33,866 agent steps |
-| **21 / 8** | Offline-safe tests — **21** in the Crisis Analyzer (separate project); **8** in this archive |
+| **21 / 9** | Offline-safe tests — **21** in the Crisis Analyzer (separate project); **9** in this archive |
 | **103** | Unit tests in ITA-Cadastral-Studio |
 | **43** | Unit tests in TerrainForge |
 | **16 / 216** | Regions / districts in the NADMO safe-haven dataset |
@@ -626,7 +634,7 @@ Profile: [huggingface.co/Tetteh-Apotey](https://huggingface.co/Tetteh-Apotey)
 
 ## 🧪 Testing
 
-All 8 implemented tests are deterministic and offline-safe using Node's built-in test runner (`node:test`). External Gemini calls are mocked.
+All 9 implemented tests are deterministic and offline-safe using Node's built-in test runner (`node:test`). External Gemini calls are mocked.
 
 ```bash
 npm install
@@ -636,7 +644,7 @@ npm test        # node --import tsx --test server/tests/*.test.ts
 
 | Suite | Tests | Coverage |
 | :--- | :---: | :--- |
-| `server/tests/llm.test.ts` | 4 | Schema parsing & invalid-citation filtering, 503 retry with backoff, 429 fast-fail (no retry), structured `MISSING_API_KEY` error |
+| `server/tests/llm.test.ts` | 5 | Schema parsing & invalid-citation filtering, 503 retry with backoff, 429 fast-fail (no retry), structured `MISSING_API_KEY` error, clean 20s timeout without retry |
 | `server/tests/rag.test.ts` | 4 | Top-1 retrieval accuracy for "false easting discrepancy" (`zenodo:25836411`), "TerrainForge MAE" (`paper:terrainforge`), "Licence No. 520" (`timeline:dec2026`), and "EuroSAT ResNet-18" (`hf:eurosat-may2026`) |
 
 ---

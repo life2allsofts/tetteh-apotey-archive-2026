@@ -54,6 +54,8 @@ export function useRagAssistant() {
           retrievedSources: data.retrievedSources ?? [],
           confidence: data.confidence ?? 'medium',
           cached: Boolean(data.cached),
+          degraded: Boolean(data.degraded),
+          elapsedMs: typeof data.elapsedMs === 'number' ? data.elapsedMs : undefined,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);

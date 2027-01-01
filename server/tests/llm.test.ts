@@ -94,3 +94,26 @@ test('throws structured MISSING_API_KEY error when no key or mock client provide
     }
   }
 });
+
+test('times out cleanly without retrying when upstream call stalls', async () => {
+  let calls = 0;
+  const slowClient: LlmClientLike = {
+    async generateGroundedJson() {
+      calls += 1;
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      return JSON.stringify({ answer: 'late', citations: [], confidence: 'low' });
+    },
+  };
+
+  await assert.rejects(
+    () =>
+      askGroundedGemini('TerrainForge MAE?', sampleChunks, {
+        client: slowClient,
+        timeoutMs: 25,
+        maxRetries: 2,
+      }),
+    (err: unknown) => err instanceof AiServiceError && err.statusCode === 504 && err.code === 'TIMEOUT'
+  );
+
+  assert.equal(calls, 1);
+});

@@ -14,6 +14,8 @@ export interface AskApiResponse {
     sectionAnchor: string;
   }>;
   cached: boolean;
+  degraded?: boolean;
+  elapsedMs?: number;
 }
 
 export function createArchiveRouter(options?: {
@@ -34,6 +36,7 @@ export function createArchiveRouter(options?: {
   });
 
   router.post('/ask', async (req, res) => {
+    const reqStart = Date.now();
     const rawQuery = (req.body as { query?: unknown } | undefined)?.query;
     if (typeof rawQuery !== 'string') {
       res.status(400).json({ error: 'Please provide a question as a text string.', code: 'INVALID_QUERY' });
@@ -54,32 +57,71 @@ export function createArchiveRouter(options?: {
     const cacheKey = normalizeQueryKey(query);
     const cachedHit = cache.get(cacheKey);
     if (cachedHit) {
-      res.json({ ...cachedHit, cached: true });
+      const elapsedMs = Date.now() - reqStart;
+      console.log(`[api/ask] status=200 cached=true totalMs=${elapsedMs}`);
+      res.json({ ...cachedHit, cached: true, elapsedMs });
       return;
     }
 
+    const retrievalStart = Date.now();
+    const retrieved = retriever.retrieve(query, 4);
+    const retrievalMs = Date.now() - retrievalStart;
+    const retrievedSources = retrieved.map((chunk) => ({
+      sourceId: chunk.id,
+      label: chunk.source,
+      sectionAnchor: chunk.sectionAnchor,
+    }));
+
     try {
-      const retrieved = retriever.retrieve(query, 4);
+      const modelStart = Date.now();
       const llmResult = await askGroundedGemini(query, retrieved, {
         client: options?.llmClient,
       });
+      const modelMs = Date.now() - modelStart;
+      const elapsedMs = Date.now() - reqStart;
+
+      console.log(
+        `[api/ask] status=200 cached=false retrievalMs=${retrievalMs} modelMs=${modelMs} totalMs=${elapsedMs}`
+      );
 
       const payload: AskApiResponse = {
         answer: llmResult.answer,
         citations: llmResult.citations,
         confidence: llmResult.confidence,
-        retrievedSources: retrieved.map((chunk) => ({
-          sourceId: chunk.id,
-          label: chunk.source,
-          sectionAnchor: chunk.sectionAnchor,
-        })),
+        retrievedSources,
         cached: false,
+        elapsedMs,
       };
 
       cache.set(cacheKey, payload);
       res.json(payload);
     } catch (error) {
+      const elapsedMs = Date.now() - reqStart;
+      if (error instanceof AiServiceError && error.code === 'TIMEOUT') {
+        console.warn(
+          `[api/ask] status=200 degraded=timeout retrievalMs=${retrievalMs} totalMs=${elapsedMs}`
+        );
+        const excerptList = retrieved
+          .slice(0, 3)
+          .map((chunk) => `• ${chunk.source} [${chunk.id}]: ${chunk.text.slice(0, 180)}…`)
+          .join('\n');
+
+        res.json({
+          answer: `The archive assistant is slow right now (timed out after 20s). Here are the closest matching archive passages directly from the corpus:\n\n${excerptList}`,
+          citations: retrieved.slice(0, 3).map((chunk) => chunk.id),
+          confidence: 'low',
+          retrievedSources,
+          cached: false,
+          degraded: true,
+          elapsedMs,
+        } satisfies AskApiResponse);
+        return;
+      }
+
       if (error instanceof AiServiceError) {
+        console.warn(
+          `[api/ask] status=${error.statusCode} code=${error.code} retrievalMs=${retrievalMs} totalMs=${elapsedMs}`
+        );
         res.status(error.statusCode).json({
           error: error.message,
           code: error.code,
@@ -88,6 +130,7 @@ export function createArchiveRouter(options?: {
         return;
       }
 
+      console.error(`[api/ask] status=500 totalMs=${elapsedMs}`, error);
       res.status(500).json({
         error: 'An unexpected server error occurred while querying the archive assistant.',
         code: 'INTERNAL_ERROR',
