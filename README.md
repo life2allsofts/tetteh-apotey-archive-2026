@@ -728,7 +728,7 @@ Licensed under the **MIT License**.
   url = {https://doi.org/10.5281/zenodo.25836411}
 }
 ```
-
+> **Zenodo version note:** v1.0.1 was published twice — `10.5281/zenodo.25836411` (Jan 2, 2026, canonical) and `10.5281/zenodo.25838696` (Dec 31, 2026, duplicate caused by a Zenodo default-date quirk on re-publish). Content is identical. Cite `25836411` for v1.0.1. The concept DOI `10.5281/zenodo.18133087` always resolves to the latest version.
 ---
 
 **Built by Isaac Tetteh-Apotey** · Licensed Land Surveyor (No. 520) · MSc Software Engineering (Quantic, 2026)
