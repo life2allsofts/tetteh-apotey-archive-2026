@@ -7,7 +7,7 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 [![Google AI](https://img.shields.io/badge/Google%20AI-Grounded%20RAG-orange)](https://ai.google.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.x-blue)](https://www.typescriptlang.org/)
-[![Tests](https://img.shields.io/badge/tests-9%20offline--safe-success)](server/tests/)
+[![Tests](https://img.shields.io/badge/tests-10%20offline--safe-success)](server/tests/)
 [![Status](https://img.shields.io/badge/status-implemented%20%C2%B7%20demonstrated%20%C2%B7%20validated-blue)](#research-three-papers-one-thread)
 
 > **Screenshot pending:** Once committed, add `public/screenshots/hero-qgis-validation.png` (and uncomment/restore the hero image embed). Until local screenshots are added, the live app renders interactive inline SVG validation plates (TerrainForge DEM vs SRTM and Ghana Grid EPSG:2136 RMS error) so there are no broken images.
@@ -100,7 +100,7 @@ Actual stack implemented in this repository (contrasted with the earlier planned
 | **AI / RAG** | `@google/genai` (`^2.4.0`), `ai.interactions.create` (`gemini-helium`), TF-IDF cosine similarity | Server-side grounded JSON schema (`store: false`), with `User-Agent: aistudio-build`. |
 | **Backend (API)** | Express 4 (`server.ts`, Node 22 + `tsx` in dev) | Mounts Vite middleware in dev, serves `dist/` in production, handles `/api/ask` and `/api/health`. |
 | **Icons** | Lucide React (`^0.546.0`) | Consistent affordance-only iconography. |
-| **Testing** | Node built-in `node:test`, `node:assert/strict`, `tsx` | 9 deterministic, offline-safe unit tests (`rag.test.ts`, `llm.test.ts`). No Supertest dependency required. |
+| **Testing** | Node built-in `node:test`, `node:assert/strict`, `tsx` | 10 deterministic, offline-safe unit tests (`rag.test.ts`, `llm.test.ts`). No Supertest dependency required. |
 | **Environment** | `dotenv` (`^17.2.3`) | Server-side `GEMINI_API_KEY` and `APP_URL` loaded from `.env`. |
 
 ---
@@ -140,7 +140,7 @@ flowchart TB
     end
 
     subgraph DATA["DATA LAYER (src/data/*.json)"]
-        CORPUS["corpus.json<br/>(16 pre-chunked sources)"]
+        CORPUS["corpus.json<br/>(17 pre-chunked sources)"]
         TIMELINE["timeline.json"]
         PROJECTS["projects.json"]
         SPACES["spaces.json"]
@@ -284,7 +284,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     DEV["Local dev<br/>npm run dev (tsx server.ts)"] --> LINT["npm run lint<br/>tsc --noEmit"]
-    LINT --> TEST["npm test<br/>node:test (9 tests)"]
+    LINT --> TEST["npm test<br/>node:test (10 tests)"]
     TEST --> BUILD["npm run build<br/>vite build -> dist/"]
     BUILD --> START["NODE_ENV=production<br/>npm start (node server.ts)"]
     START --> DEPLOY["Host / Zip Deploy<br/>Port 3000"]
@@ -337,7 +337,7 @@ tetteh-apotey-archive-2026/
 │   │   ├── spaces.json                     # All 11 Hugging Face Spaces with dates
 │   │   ├── research.json                   # 3 papers, DOIs, limitations, PDF links
 │   │   ├── methodology.json                # 4 orchestration runs from ai-tooling.md logs
-│   │   └── corpus.json                     # 16 pre-chunked RAG sources with section anchors
+│   │   └── corpus.json                     # 17 pre-chunked RAG sources with section anchors
 │   ├── hooks/
 │   │   ├── useTheme.ts                     # Persisted 5-theme hook + .dark class sync
 │   │   └── useRagAssistant.ts              # Fetch, loading, and structured error state
@@ -380,7 +380,7 @@ tetteh-apotey-archive-2026/
 | `spaces.json` | Dated inventory of all 11 Hugging Face Spaces deployed in 2026. |
 | `research.json` | Three research papers with DOIs (`10.5281/zenodo.25836411` and `10.5281/zenodo.18133088`), abstracts, findings, limitations, and direct `/papers/*.pdf` links. |
 | `methodology.json` | Structured topology runs from the three attached `ai-tooling-*.md` logs (Feb, Mar, Jun 2026) plus the Crisis Analyzer production RAG phase. |
-| `corpus.json` | 16 pre-chunked grounding passages: `{ id, source, sectionAnchor, text }`. |
+| `corpus.json` | 17 pre-chunked grounding passages: `{ id, source, sectionAnchor, text }`. |
 
 ### 3. Backend Core (`server/`)
 
@@ -473,10 +473,20 @@ The archive assistant reuses the **grounded RAG pattern shipped in the Ghana Cri
 You are the 2026 archive assistant for Isaac Tetteh-Apotey (tetteh-apotey-archive-2026).
 Answer ONLY from the retrieved archive passages provided in the prompt.
 Cite every factual claim inline using exact bracketed source IDs such as [zenodo:25836411],
-[paper:terrainforge], [paper:terrainforge-dodowa], [proposal:cadastre], [tooling:feb2026], [tooling:mar2026],
-[tooling:jun2026], [capstone:faculty], [project:analyzer], [hf:spaces],
-[hf:eurosat-may2026], [timeline:aug2026], [timeline:dec2026], [goals:2027], or [numbers:2026].
+[paper:terrainforge], [paper:terrainforge-dodowa], [paper:terrainforge-audit],
+[proposal:cadastre], [tooling:feb2026], [tooling:mar2026], [tooling:jun2026],
+[capstone:faculty], [project:analyzer], [hf:spaces], [hf:eurosat-may2026],
+[timeline:aug2026], [timeline:dec2026], [goals:2027], or [numbers:2026].
 Keep the tone factual, concise, and candid — never promotional.
+When answering substantive questions about results, comparisons, or milestones, distinguish
+concisely using plain labeled lines when supported by the retrieved passages:
+- Direct answer: what happened.
+- Evidence: key figures or facts from the passages.
+- Exceptions: where the opposite happened, if relevant and present.
+- Interpretation: what lesson or takeaway follows.
+- Caveat: key limitations or unverified items noted in the passages (omit any label not supported by the retrieved passages).
+Keep answers to simple performance queries concise and focused on the main result; only detail
+pre-publication audit checks when the user asks about limitations, audits, caveats, or discrepancies.
 Do not invent numbers, dates, DOIs, or credentials that do not appear in the passages.
 If the retrieved passages do not contain the answer, clearly say so and suggest a relevant
 question about the 2026 archive. Return valid JSON matching the requested schema.
@@ -507,17 +517,17 @@ question about the 2026 archive. Return valid JSON matching the requested schema
 
 - **Verified Vercel production (Tier 1, August N=34 corpus):**
   - *"How did TerrainForge outperform SRTM?"* → **1.9s**, confidence: `high`, cites `[paper:terrainforge]`, reports all Table 3 metrics and notes Bibiani/Mim honestly.
-  - *"How did SRTM outperform TerrainForge and what are the lessons here?"* → **1.8s**, confidence: `high`, cites `[paper:terrainforge]` and `[paper:terrainforge-dodowa]`, contrasts Bibiani (0.114 vs 0.353 m, N=1) and Mim (0.100 vs 0.530 m, N=2) and connects the Dodowa `SGGA6/90/69` `6.184 m` outlier to adaptive kriging and denser escarpment sampling.
+  - *"How did SRTM outperform TerrainForge and what are the lessons here?"* → **1.8s** / **2.6s** (with one verified **10.0s** graceful source-fallback under transient latency, returning real excerpts instead of hanging), confidence: `high`, cites `[paper:terrainforge]` and `[paper:terrainforge-dodowa]`, contrasts Bibiani (0.114 vs 0.353 m, N=1) and Mim (0.100 vs 0.530 m, N=2), and links the Dodowa `SGGA6/90/69` `6.184 m` outlier to adaptive kriging and denser escarpment sampling.
 - **Before/after corpus-driven grounding (verified):**
   - *Before restart (stale July N=9 index):* asking whether SRTM outperformed TerrainForge returned *"The retrieved archive passages do not show SRTM outperforming TerrainForge…"* — refusal to hallucinate beyond what the index actually held.
   - *After restart (updated August N=34 corpus):* returned the Bibiani/Mim counter-examples and Dodowa `SGGA6/90/69` outlier, citing `[paper:terrainforge]` and `[paper:terrainforge-dodowa]`.
 - **Production mobile verification (Tier 1, pre-Aug-corpus update):** "How did TerrainForge outperform SRTM?" → **1.4s** on mobile, confidence: `high`.
 - **Local post-upgrade latency (pre-Aug-corpus update):** **3.7s** cold / **1.8s** warm, confidence: `high`.
-- **Cache hit (verified):** repeat query → **0ms**, `cached: true`.
+- **Cache hit (verified):** repeat query → **0.0s** (`0ms`), `cached: true`.
 - **Direct terminology & clarification (post-corpus update, prod 12:35):** "What was the false easting discrepancy in Ghana Grid?" → cites `[zenodo:25836411]`, explicitly addresses the `"false easting"` discrepancy in EPSG:2136 (900,000 m vs 274,291.3 m) as a feet-to-metre conversion artifact (900,000 Ghana feet ≈ 274,320 m), **12.1s** (pre-upgrade), confidence: `high`. *(Prior to the terminology sentence, it honestly noted the term was absent and answered at confidence: `medium`.)*
 - **Multi-source synthesis:** "What are Isaac's goals for 2027?" → cites `[goals:2027]`, `[paper:terrainforge]`, and `[proposal:cadastre]`, opens with the zero-surveyor framing, and covers publish / validate / ship / learn / career / habits, confidence: `high`.
 
-### Indexed Corpus Sources (16)
+### Indexed Corpus Sources (17)
 
 | Source ID | Content |
 | :--- | :--- |
@@ -525,6 +535,7 @@ question about the 2026 archive. Return valid JSON matching the requested schema
 | `zenodo:18133088` | Grid optimization paper v1.0.0 original release traceability |
 | `paper:terrainforge` | TerrainForge August 2026 nationwide validation (N=34, 10 locations, 7 regions, Table 2 & 3 metrics vs SRTM; includes July `2.620 m` vs August `2.280 m` Accra SRTM note) |
 | `paper:terrainforge-dodowa` | TerrainForge §6.2 Dodowa escarpment outlier analysis (`SGGA6/90/69`, 6.184 m residual vs `< 0.551 m` siblings) |
+| `paper:terrainforge-audit` | Queued pre-publication audit summary (points to README 'What I Got Wrong' for the three checks while keeping headline answers clean) |
 | `proposal:cadastre` | ITA-Cadastral-Studio DSR proposal, v3.3.7, 103 tests, non-claim |
 | `tooling:feb2026` | Malware Classifier `ai-tooling.md` (14 leaks, 3-chat topology, 97/2/1 split) |
 | `tooling:mar2026` | Acme Policy Assistant `ai-tooling.md` (4-chat topology, 85/10/5 split, 110 chunks) |
@@ -557,7 +568,7 @@ This section mirrors the content rendered in the web app. The DEV post is the na
 | **3 → 4 → 3** | Parallel chat topologies across three documented runs |
 | **47 / 23 / 11** | GitHub repositories / Google AI Studio apps / Hugging Face Spaces |
 | **13M** | Tokens written in AI Studio; 33,866 agent steps |
-| **21 / 9** | Offline-safe tests — **21** in the Crisis Analyzer (separate project); **9** in this archive |
+| **21 / 10** | Offline-safe tests — **21** in the Crisis Analyzer (separate project); **10** in this archive |
 | **103** | Unit tests in ITA-Cadastral-Studio |
 | **43** | Unit tests in TerrainForge |
 | **16 / 216** | Regions / districts in the NADMO safe-haven dataset |
@@ -655,7 +666,7 @@ Profile: [huggingface.co/Tetteh-Apotey](https://huggingface.co/Tetteh-Apotey)
 
 ## 🧪 Testing
 
-All 9 implemented tests are deterministic and offline-safe using Node's built-in test runner (`node:test`). External Gemini calls are mocked.
+All 10 implemented tests are deterministic and offline-safe using Node's built-in test runner (`node:test`). External Gemini calls are mocked.
 
 ```bash
 npm install
@@ -666,7 +677,7 @@ npm test        # node --import tsx --test server/tests/*.test.ts
 | Suite | Tests | Coverage |
 | :--- | :---: | :--- |
 | `server/tests/llm.test.ts` | 5 | Schema parsing & invalid-citation filtering, 503 retry with backoff, 429 fast-fail (no retry), structured `MISSING_API_KEY` error, clean 10s timeout without retry |
-| `server/tests/rag.test.ts` | 4 | Top-1 retrieval accuracy for "false easting discrepancy" (`zenodo:25836411`), "TerrainForge MAE" (`paper:terrainforge`), "Licence No. 520" (`timeline:dec2026`), and "EuroSAT ResNet-18" (`hf:eurosat-may2026`) |
+| `server/tests/rag.test.ts` | 5 | Top-1 retrieval accuracy for "false easting discrepancy" (`zenodo:25836411`), "TerrainForge MAE" (`paper:terrainforge`), "Licence No. 520" (`timeline:dec2026`), "EuroSAT ResNet-18" (`hf:eurosat-may2026`), and "limitations or audit checks" (`paper:terrainforge-audit`) |
 
 ---
 
@@ -723,7 +734,7 @@ NODE_ENV=production npm start
 - **Geodetic & Statutory Disclaimer:** Software prototypes, coordinate engines, and terrain models documented in this archive are engineering and research artifacts. Official cadastral surveys in Ghana must comply with the Survey Act 1962 (Act 127), Lands Commission Act 2008 (Act 767), and Survey and Mapping Division (SMD) verification standards.
 - **Simulation & Benchmark Caveats:** Climate scenarios in the Ghana Crisis Geospatial Analyzer are stress-test multipliers for planning, not forecasts. TerrainForge validation (`MAE 0.542 m`, `N=34` across 7 regions) includes small local subsets (Aburi N=2, Mim N=2, Bibiani N=1) and one Dodowa escarpment outlier (`6.184 m`), and is distinct from the Analyzer's pre-validation DEM. EuroSAT classification uses a public dataset and does not represent Ghana-specific land-use accuracy.
 - **NDA & Coursework Scope:** Populos Data repository details (`populos-supabase-sandbox`) are omitted under NDA. Acme Policy Assistant documents are synthetic coursework.
-- **AI Assistant Note:** The assistant answers solely from the 16-chunk 2026 archive corpus; always verify claims against linked DOIs and primary repositories.
+- **AI Assistant Note:** The assistant answers solely from the 17-chunk 2026 archive corpus; always verify claims against linked DOIs and primary repositories.
 
 ---
 
