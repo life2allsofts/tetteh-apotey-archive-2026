@@ -341,6 +341,22 @@ export function ResearchSection() {
                         <p className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
                           *Local subsets with N ≤ 2 should be interpreted cautiously. TerrainForge beat SRTM at 8 of 10 locations; SRTM posted lower error on flat forest baselines at Bibiani and Mim.
                         </p>
+                        <div className="mt-3 border-t pt-3 text-[11px] leading-relaxed" style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>
+                          <p className="font-semibold" style={{ color: 'var(--text)' }}>
+                            Pre-publication audit checks (queued before 2027 submission)
+                          </p>
+                          <ol className="mt-1.5 list-decimal space-y-1 pl-4">
+                            <li>
+                              <strong>MAE reconciliation:</strong> weighting Table 2’s 10 locations by N yields ~0.686 m (TerrainForge) and ~10.337 m (SRTM, ~15.1× ratio), vs Table 3’s reported 0.542 m and 10.120 m (18.7×).
+                            </li>
+                            <li>
+                              <strong>Max residual conflict:</strong> §6.2 reports 6.184 m at Dodowa <span className="font-mono">SGGA6/90/69</span>, while Table 3 reports an overall max residual of 1.955 m.
+                            </li>
+                            <li>
+                              <strong>Algorithm 1 pseudocode:</strong> weighted accumulators are initialized before the grid-cell loop and the exact-match short-circuit branch appears overwritten afterward (documentation fix; prose and 43/43 tests enforce exact preservation).
+                            </li>
+                          </ol>
+                        </div>
                       </div>
                     </details>
                   </div>

@@ -34,7 +34,7 @@ const LESSONS_WRONG = [
   },
   {
     title: 'July N=9 became August N=34 — still with edges',
-    detail: 'July flagged high relief and forest canopy as untested. August answered across 7 regions (5 terrain types), yet Aburi (N=2), Mim (N=2), and Bibiani (N=1) are small, SRTM edged flat forest baselines at Bibiani/Mim, and Dodowa SGGA6/90/69 hit a 6.184 m escarpment outlier.',
+    detail: 'August answered July’s untested relief/canopy gap across 7 regions, yet Aburi (N=2), Mim (N=2), and Bibiani (N=1) are small, SRTM edged Bibiani/Mim, and Dodowa SGGA6/90/69 hit 6.184 m. Three draft audit checks (weighted MAE 0.686 vs 0.542 m, 6.184 vs 1.955 m max residual, and Algorithm 1 pseudocode) are queued before 2027 submission.',
   },
   {
     title: 'EuroSAT is a public benchmark',

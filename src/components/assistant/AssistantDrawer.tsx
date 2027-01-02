@@ -10,6 +10,7 @@ const corpusIndex = new Map<string, CorpusChunk>(
 
 const SUGGESTED_QUESTIONS = [
   'How did TerrainForge outperform SRTM?',
+  'How did SRTM outperform TerrainForge?',
   'What was the false easting discrepancy in Ghana Grid?',
   'How did parallel multi-chat work on the Malware Classifier?',
   'What are Isaac’s goals for 2027?',

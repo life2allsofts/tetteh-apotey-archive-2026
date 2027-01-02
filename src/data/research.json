@@ -41,7 +41,7 @@
       "Mean bias: +0.040 m vs SRTM +8.940 m; residual σ = 0.389 m vs 16.120 m; overall max residual 1.955 m vs 52.530 m.",
       "Outperformed SRTM at 8 of 10 locations — largest SRTM failures at Dodowa transition (52.530 m) and Aburi ridge (21.540 m); SRTM edged flat forest baselines at Bibiani (0.114 vs 0.353 m) and Mim (0.100 vs 0.530 m)."
     ],
-    "limitations": "While N=34 spans 7 regions and 5 terrain types, local subsets at Aburi (N=2), Mim (N=2), and Bibiani (N=1) are small. At Dodowa, benchmark SGGA6/90/69 produced a localized 6.184 m escarpment-boundary outlier (other three Dodowa nodes < 0.551 m). Pure IDW shows elevated uncertainty across sharp unsampled transitions; 2027 targets N > 100 with adaptive kriging.",
+    "limitations": "While N=34 spans 7 regions and 5 terrain types, local subsets at Aburi (N=2), Mim (N=2), and Bibiani (N=1) are small, and SRTM beat TerrainForge at Bibiani and Mim. Three pre-publication audit checks are flagged before 2027 submission: (1) Table 2 sample-weighted MAEs compute to ~0.686 m / ~10.337 m (~15.1×) vs Table 3 reported 0.542 m / 10.120 m (18.7×); (2) the 6.184 m Dodowa SGGA6/90/69 outlier conflicts with Table 3's 1.955 m max residual; and (3) Algorithm 1 pseudocode initializes weighted accumulators outside the grid-cell loop and overwrites the exact-match short-circuit branch (documentation fix needed).",
     "tier": "experimentally-validated",
     "sourceId": "paper:terrainforge",
     "pdfPlaceholder": "public/papers/terrainforge-draft-august-2026.pdf",
