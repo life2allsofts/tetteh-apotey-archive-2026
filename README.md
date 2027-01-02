@@ -485,18 +485,28 @@ question about the 2026 archive. Return valid JSON matching the requested schema
 ### Failure Handling
 
 - **Low-latency thinking config** — passes `generation_config: { thinking_level: "minimal" }` on `gemini-helium` (default `"high"` adds substantial latency on extractive RAG Q&A).
-- **30s timeout & graceful source fallback** — if Gemini stalls beyond 30 seconds, `/api/ask` returns `degraded: true` with excerpts and clickable links to the matching retrieved corpus passages rather than hanging. Raised from 20s to 30s after production variance showed a 12.1s warm success alongside a 20.1s cold-start/slow-call timeout.
+- **Billing state at submission** — Tier 1 (Paid), $5 prepaid on Default Gemini Project. Cold/warm latencies verified at `3.7s` / `1.8s` post-upgrade. The `429` fast-fail and `30s` timeout remain as defensive paths for quota exhaustion or upstream incidents (the timeout fallback was verified on free tier before upgrade).
+- **30s timeout & graceful source fallback** — if Gemini stalls beyond 30 seconds, `/api/ask` returns `degraded: true` with excerpts and clickable links to the matching retrieved corpus passages rather than hanging. Raised from 20s to 30s as a defensive ceiling covering cold starts and free-tier variance.
 - **LRU cache** (`100` entries, normalized query key) — prevents repeat quota burn.
 - **Exponential backoff** on transient `5xx` errors (`maxRetries = 1`, `baseDelayMs = 500ms`).
 - **`429` fast-fail** — returns a structured rate-limit message with no retries.
 - **Missing API key (`503`) / auth error (`403`)** — explicitly propagated via `AiServiceError` so the UI never fakes or masks responses.
 - **Strict citation filtering** — any hallucinated citation ID outside the retrieved chunk set is stripped before returning to the client.
 
+### Measured latency (Tier 1, `thinking_level: "minimal"`)
+
+| State | Latency | Notes |
+| :--- | :---: | :--- |
+| Cold start + model call | `3.7s` | First query after server boot (`attempt=1`, `modelMs=3686`, `retrievalMs=1`) |
+| Warm model call | `1.8s` | Fresh query (`attempt=1`, `modelMs=1755`, `retrievalMs=1`) |
+| Cache hit (LRU, 100 entries) | `0ms` | Repeat query (`cached=true`, `totalMs=0`) |
+| Timeout fallback (pre-upgrade, verified) | `20.1s` → `30s` ceiling | Real corpus excerpts returned (verified at old 20s cutoff before raising to 30s) |
+
 ### Observed behavior (live archive)
 
-- **Grounded answer with citation:** "How did TerrainForge outperform SRTM?" → cites `[paper:terrainforge]`, reports MAE 0.217 m vs 2.620 m, includes the N=9 pilot limitation unprompted, confidence: `high`.
-- **Direct terminology & clarification (post-corpus update, prod 12:35):** "What was the false easting discrepancy in Ghana Grid?" → cites `[zenodo:25836411]`, explicitly addresses the `"false easting"` discrepancy in EPSG:2136 (900,000 m vs 274,291.3 m) as a feet-to-metre conversion artifact (900,000 Ghana feet ≈ 274,320 m), **12.1s**, confidence: `high`. *(Prior to the terminology sentence, it honestly noted the term was absent and answered at confidence: `medium`.)*
-- **Graceful timeout fallback verified (prod 12:32, pre-30s bump):** Same query hit the old 20s cutoff (`20.1s · Source fallback · Confidence: low`) and returned real corpus excerpts with clickable `[zenodo:25836411]`, `[tooling:jun2026]`, and `[numbers:2026]` links rather than hanging or failing with a stack trace. Timeout raised to **30s** to cover cold starts and model variance.
+- **Grounded answer with citation (post-upgrade, verified):** "How did TerrainForge outperform SRTM?" → **3.7s** cold / **1.8s** warm, confidence: `high`, cites `[paper:terrainforge]`, reports MAE 0.217 m vs 2.620 m, RMSE 0.270 m vs 2.630 m, mean bias +0.038 m vs +2.620 m, max residual 0.432 m vs 2.960 m, and includes the N=9 pilot limitation unprompted on the cold run.
+- **Cache hit (verified):** repeat query → **0ms**, `cached: true`.
+- **Direct terminology & clarification (post-corpus update, prod 12:35):** "What was the false easting discrepancy in Ghana Grid?" → cites `[zenodo:25836411]`, explicitly addresses the `"false easting"` discrepancy in EPSG:2136 (900,000 m vs 274,291.3 m) as a feet-to-metre conversion artifact (900,000 Ghana feet ≈ 274,320 m), **12.1s** (pre-upgrade), confidence: `high`. *(Prior to the terminology sentence, it honestly noted the term was absent and answered at confidence: `medium`.)*
 - **Multi-source synthesis:** "What are Isaac's goals for 2027?" → cites `[goals:2027]`, `[paper:terrainforge]`, and `[proposal:cadastre]`, opens with the zero-surveyor framing, and covers publish / validate / ship / learn / career / habits, confidence: `high`.
 
 ### Indexed Corpus Sources (15)
