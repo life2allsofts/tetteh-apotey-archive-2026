@@ -24,3 +24,11 @@ test('retrieves EuroSAT chunk for ResNet-18 query', () => {
   const results = retriever.retrieve('EuroSAT ResNet-18 PyTorch training pipeline', 3);
   assert.equal(results[0].id, 'hf:eurosat-may2026');
 });
+
+test('retrieves TerrainForge audit chunk for limitations and audit query', () => {
+  const results = retriever.retrieve(
+    'What are the known limitations or audit checks in the TerrainForge paper?',
+    3
+  );
+  assert.equal(results[0].id, 'paper:terrainforge-audit');
+});
