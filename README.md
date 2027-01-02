@@ -77,7 +77,7 @@ The failures are part of the record: **5+ failed Ghana Grid coordinate converter
 ## ✨ Key Features
 
 - **Five Switchable Color Themes** — Archival **Paper** (light) alongside **Midnight**, **Emerald**, **Crimson**, and **Amber** (dark), controlled via CSS custom properties and persisted in `localStorage`.
-- **Interactive Validation Plates** — inline SVG monograph charts in the hero comparing TerrainForge DEM vs SRTM (N=9 Accra Cantonment pilot) and Ghana Grid (EPSG:2136) coast-to-inland RMS error.
+- **Interactive Validation Plates** — inline SVG monograph charts in the hero comparing TerrainForge DEM vs SRTM (N=34 across 7 regions, 5 terrain types) and Ghana Grid (EPSG:2136) coast-to-inland RMS error.
 - **Interactive Timeline** — filterable by category and period (Pre-2026 through Q4), expandable from the pre-MSSE failed converters through the Licence Award (16 December 2026).
 - **Project Deep Dives & Modal Inspector** — filterable cards for ITA-Cadastral-Studio, Gh-CORS-Checker, Crisis Geospatial Analyzer, the Capstone, TerrainForge, Malware Classifier, Acme Policy Assistant, AI-Bible-Mate, the EuroSAT classifiers, Populos Data (NDA), and ITA-Gh-Surveyor GPS, plus a dated table of all 11 Hugging Face Spaces.
 - **Research Citations** — direct links to Zenodo (both v1.0.1 and v1.0.0 DOIs) with one-click DOI copy, Software Heritage, OpenAIRE, and drop-in PDF path references (`public/papers/`).
@@ -140,7 +140,7 @@ flowchart TB
     end
 
     subgraph DATA["DATA LAYER (src/data/*.json)"]
-        CORPUS["corpus.json<br/>(15 pre-chunked sources)"]
+        CORPUS["corpus.json<br/>(16 pre-chunked sources)"]
         TIMELINE["timeline.json"]
         PROJECTS["projects.json"]
         SPACES["spaces.json"]
@@ -249,7 +249,7 @@ flowchart TB
 flowchart LR
     P0["Pre-MSSE<br/>5+ failed converters<br/>no version control"]
     P1["Jan 2026<br/>Grid Optimization<br/>Zenodo v1.0.1<br/>DOI 10.5281/zenodo.25836411"]
-    P2["Jul 2026<br/>TerrainForge<br/>MAE 0.217 m vs SRTM 2.63 m<br/>publication 2027"]
+    P2["Jul–Aug 2026<br/>TerrainForge (N=34, 7 regions)<br/>MAE 0.542 m vs SRTM 10.120 m<br/>R² 0.984 · pub 2027"]
     P3["Dec 2026<br/>Field-to-Cadastre DSR<br/>ITA-Cadastral-Studio<br/>evaluation proposed"]
 
     P0 --> P1 --> P2 --> P3
@@ -337,7 +337,7 @@ tetteh-apotey-archive-2026/
 │   │   ├── spaces.json                     # All 11 Hugging Face Spaces with dates
 │   │   ├── research.json                   # 3 papers, DOIs, limitations, PDF slots
 │   │   ├── methodology.json                # 4 orchestration runs from ai-tooling.md logs
-│   │   └── corpus.json                     # 15 pre-chunked RAG sources with section anchors
+│   │   └── corpus.json                     # 16 pre-chunked RAG sources with section anchors
 │   ├── hooks/
 │   │   ├── useTheme.ts                     # Persisted 5-theme hook + .dark class sync
 │   │   └── useRagAssistant.ts              # Fetch, loading, and structured error state
@@ -380,7 +380,7 @@ tetteh-apotey-archive-2026/
 | `spaces.json` | Dated inventory of all 11 Hugging Face Spaces deployed in 2026. |
 | `research.json` | Three research papers with DOIs (`10.5281/zenodo.25836411` and `10.5281/zenodo.18133088`), abstracts, findings, limitations, and drop-in PDF slot paths. |
 | `methodology.json` | Structured topology runs from the three attached `ai-tooling-*.md` logs (Feb, Mar, Jun 2026) plus the Crisis Analyzer production RAG phase. |
-| `corpus.json` | 15 pre-chunked grounding passages: `{ id, source, sectionAnchor, text }`. |
+| `corpus.json` | 16 pre-chunked grounding passages: `{ id, source, sectionAnchor, text }`. |
 
 ### 3. Backend Core (`server/`)
 
@@ -473,7 +473,7 @@ The archive assistant reuses the **grounded RAG pattern shipped in the Ghana Cri
 You are the 2026 archive assistant for Isaac Tetteh-Apotey (tetteh-apotey-archive-2026).
 Answer ONLY from the retrieved archive passages provided in the prompt.
 Cite every factual claim inline using exact bracketed source IDs such as [zenodo:25836411],
-[paper:terrainforge], [proposal:cadastre], [tooling:feb2026], [tooling:mar2026],
+[paper:terrainforge], [paper:terrainforge-dodowa], [proposal:cadastre], [tooling:feb2026], [tooling:mar2026],
 [tooling:jun2026], [capstone:faculty], [project:analyzer], [hf:spaces],
 [hf:eurosat-may2026], [timeline:aug2026], [timeline:dec2026], [goals:2027], or [numbers:2026].
 Keep the tone factual, concise, and candid — never promotional.
@@ -505,19 +505,20 @@ question about the 2026 archive. Return valid JSON matching the requested schema
 
 ### Observed behavior (live archive)
 
-- **Production mobile verification (Tier 1):** "How did TerrainForge outperform SRTM?" → **1.4s** on mobile, confidence: `high`, full answer with all four metrics, method explanation, and N=9 caveat.
-- **Grounded answer with citation (post-upgrade local, verified):** "How did TerrainForge outperform SRTM?" → **3.7s** cold / **1.8s** warm, confidence: `high`, cites `[paper:terrainforge]`, reports MAE 0.217 m vs 2.620 m, RMSE 0.270 m vs 2.630 m, mean bias +0.038 m vs +2.620 m, max residual 0.432 m vs 2.960 m, and includes the N=9 pilot limitation unprompted on the cold run.
+- **Production mobile verification (Tier 1, pre-Aug-corpus update):** "How did TerrainForge outperform SRTM?" → **1.4s** on mobile, confidence: `high`, cited `[paper:terrainforge]` (returned July N=9 metrics prior to adding the August N=34 corpus update; re-test after redeploy to verify August figures).
+- **Grounded answer with citation (post-upgrade local, pre-Aug-corpus update):** "How did TerrainForge outperform SRTM?" → **3.7s** cold / **1.8s** warm, confidence: `high`, cites `[paper:terrainforge]` with unprompted pilot limitation.
 - **Cache hit (verified):** repeat query → **0ms**, `cached: true`.
 - **Direct terminology & clarification (post-corpus update, prod 12:35):** "What was the false easting discrepancy in Ghana Grid?" → cites `[zenodo:25836411]`, explicitly addresses the `"false easting"` discrepancy in EPSG:2136 (900,000 m vs 274,291.3 m) as a feet-to-metre conversion artifact (900,000 Ghana feet ≈ 274,320 m), **12.1s** (pre-upgrade), confidence: `high`. *(Prior to the terminology sentence, it honestly noted the term was absent and answered at confidence: `medium`.)*
 - **Multi-source synthesis:** "What are Isaac's goals for 2027?" → cites `[goals:2027]`, `[paper:terrainforge]`, and `[proposal:cadastre]`, opens with the zero-surveyor framing, and covers publish / validate / ship / learn / career / habits, confidence: `high`.
 
-### Indexed Corpus Sources (15)
+### Indexed Corpus Sources (16)
 
 | Source ID | Content |
 | :--- | :--- |
 | `zenodo:25836411` | Grid optimization paper v1.0.1 abstract + key findings (units clarification) |
 | `zenodo:18133088` | Grid optimization paper v1.0.0 original release traceability |
-| `paper:terrainforge` | TerrainForge manuscript, QGIS N=9 validation vs SRTM, distance decay, limitations |
+| `paper:terrainforge` | TerrainForge August 2026 nationwide validation (N=34, 10 locations, 7 regions, 5 terrain types, Table 2 & 3 metrics vs SRTM) |
+| `paper:terrainforge-dodowa` | TerrainForge §6.2 Dodowa escarpment outlier analysis (`SGGA6/90/69`, 6.184 m residual vs `< 0.551 m` siblings) |
 | `proposal:cadastre` | ITA-Cadastral-Studio DSR proposal, v3.3.7, 103 tests, non-claim |
 | `tooling:feb2026` | Malware Classifier `ai-tooling.md` (14 leaks, 3-chat topology, 97/2/1 split) |
 | `tooling:mar2026` | Acme Policy Assistant `ai-tooling.md` (4-chat topology, 85/10/5 split, 110 chunks) |
@@ -541,8 +542,9 @@ This section mirrors the content rendered in the web app. The DEV post is the na
 
 | Number | Meaning |
 |---|---|
-| **0.217 m** | MAE of the survey-constrained terrain model vs independent SMD benchmarks |
-| **10×** | RMSE improvement over SRTM at the same points (0.270 m vs 2.630 m) |
+| **0.542 m** | TerrainForge MAE across N=34 SMD benchmarks in 7 regions (Accra coastal pilot: 0.217 m) |
+| **18.7×** | Lower MAE than SRTM at the same 34 nodes (0.542 m vs 10.120 m; RMSE 27.5× lower: 0.668 m vs 18.420 m) |
+| **0.984** | TerrainForge coefficient of determination (R²) vs SRTM 0.412 across 5 terrain types |
 | **490 / 34** | Control points / benchmarks in the grid optimization study |
 | **423** | Real Lands Commission control points training the anomaly detector |
 | **14** | Data-leakage sources caught and fixed in the Malware Classifier |
@@ -575,7 +577,7 @@ Four projects, February–June 2026, each documented in its own `ai-tooling.md` 
 ### Research: Three Papers, One Thread
 
 1. **Published and clarified — January 2026.** *Bridging the Desktop-Mobile Divide: Regional Optimization of Ghana's National Grid for Mobile and Web Applications.* Zenodo **v1.0.1** DOI `10.5281/zenodo.25836411` (original v1.0.0 `10.5281/zenodo.18133088`). MIT. 490 control points, 34 benchmarks. Findings: 1.3 m RMS coast → 61.7 m RMS inland; 70% Greater Accra improvement (6.9 m → 2.1 m); dual-app strategy; cadastral verification 2–3 hrs → 30 s. Clarified in v1.0.1 as a **feet-to-metre conversion artifact** (900,000 Ghana ft ≈ 274,320 m), not a parameter error.
-2. **Written July 2026 · publication in preparation (2027).** *A Survey-Constrained Computational Terrain Model for Ghana* (TerrainForge). Spherical IDW anchored at SMD benchmarks (short-circuit `d <= 0.1 m`) + deterministic multi-frequency synthesis. Validated in QGIS against 9 independent SMD benchmarks (Accra Cantonment): **MAE 0.217 m, RMSE 0.270 m, mean bias +0.038 m, max residual 0.432 m** vs SRTM RMSE 2.630 m and bias +2.620 m. Distance decay: 0.006 m at 51.5 m; 0.174 m at 161 m. 43/43 unit tests. Limitations: N=9, low-relief coastal plain only. Publication paused to lead the capstone; resuming 2027.
+2. **Drafted July 2026 (N=9) · expanded nationwide August 2026 · publication in preparation (2027).** *A Survey-Constrained Computational Terrain Model for Ghana: Nationwide Validation Across 7 Regions* (TerrainForge). Spherical Haversine IDW anchored at SMD benchmarks (short-circuit `d <= 0.1 m`) + deterministic multi-frequency synthesis at 30 m GeoTIFF resolution. Validated in QGIS 3.44 against 34 independent SMD benchmarks across 10 locations in 7 regions (5 terrain types): **MAE 0.542 m, RMSE 0.668 m, mean bias +0.040 m, σ 0.389 m, R² 0.984, max residual 1.955 m** vs SRTM MAE 10.120 m, RMSE 18.420 m, bias +8.940 m, R² 0.412, max residual 52.530 m (**18.7× lower MAE, 27.5× lower RMSE**). Beat SRTM at 8/10 locations (largest SRTM failures: Dodowa 52.530 m, Aburi 21.540 m; flat-terrain baselines favored SRTM at Bibiani 0.114 vs 0.353 m and Mim 0.100 vs 0.530 m). 43/43 Vitest unit tests (`425 ms`). Limitations: small local subsets (Aburi N=2, Mim N=2, Bibiani N=1) and a localized `6.184 m` escarpment outlier at Dodowa `SGGA6/90/69` (other three Dodowa nodes `< 0.551 m`). 2027 targets N > 100 and adaptive kriging.
 3. **In preparation (2027).** *Bridging the Field-to-Cadastre Divide: Design and Evaluation of an Integrated Web GIS and Cadastral CAD Platform Using Design Science Research* (ITA-Cadastral-Studio). DSR (Peffers et al., 2007) over the Aug–Dec 2026 build. Four RQs; evaluation framework proposed; results pending. Explicit non-claim: not the first GIS-plus-CAD platform.
 
 **Four-tier distinction maintained throughout:** implemented / demonstrated / experimentally validated / under development. Physical printing remains under development.
@@ -635,11 +637,11 @@ Profile: [huggingface.co/Tetteh-Apotey](https://huggingface.co/Tetteh-Apotey)
 
 - **The five converters that didn't work.** Pre-MSSE, before I knew what version control was: 5+ Ghana Grid converter attempts, all dying on logic.
 - **The units, not the parameters.** 900,000 Ghana ft ≈ 274,320 m — a conversion artifact, corrected in v1.0.1.
-- **N=9 is a pilot, not a proof.** TerrainForge: one urban cluster, low-relief coastal plain only. 2027: N > 100.
+- **July N=9 became August N=34 — still with honest edges.** The July draft validated N=9 on one coastal cluster and flagged high relief/forest as untested. The August update answered that across 7 regions and 5 terrain types — yet local subsets Aburi (N=2), Mim (N=2), and Bibiani (N=1) are small, SRTM edged flat forest baselines at Bibiani/Mim, and Dodowa `SGGA6/90/69` produced one `6.184 m` escarpment outlier.
 - **EuroSAT is a public benchmark.** Demonstrates an ML pipeline, not Ghana-specific accuracy.
 - **"ML, not AI."** Faculty was right about the capstone. Accepted.
 - **Acme is coursework.** Synthetic policy docs — where the 4-chat method proved itself, not a commercial product.
-- **The Crisis Analyzer's DEM is pre-validation.** The 0.217 m MAE belongs to the TerrainForge constrained model, not the Analyzer's `elevation.ts`.
+- **The Crisis Analyzer's DEM is pre-validation.** The 0.542 m nationwide MAE belongs to the TerrainForge constrained model, not the Analyzer's `elevation.ts`.
 - **Health RAG numbers need qualification.** 2 ms is in-memory retrieval latency; 80%+ accuracy is on a small evaluation set.
 - **232 deployments is churn unless framed.** Outcomes lead; process counts are texture.
 
@@ -689,7 +691,7 @@ NODE_ENV=production npm start
 Before testing or deploying locally, drop optional assets into:
 
 - `public/screenshots/` — e.g. `hero-qgis-validation.png`, `analyzer-results.png`, `cadastral-plan-sheet.png`
-- `public/papers/` — `grid-optimization-v1.0.1.pdf`, `terrainforge-draft-2026.pdf`, `ita-cadastral-dsr-proposal.pdf`
+- `public/papers/` — `grid-optimization-v1.0.1.pdf`, `terrainforge-nationwide-2026.pdf`, `ita-cadastral-dsr-proposal.pdf`
 
 ---
 
@@ -711,9 +713,9 @@ Before testing or deploying locally, drop optional assets into:
 ## ⚠️ Disclaimers
 
 - **Geodetic & Statutory Disclaimer:** Software prototypes, coordinate engines, and terrain models documented in this archive are engineering and research artifacts. Official cadastral surveys in Ghana must comply with the Survey Act 1962 (Act 127), Lands Commission Act 2008 (Act 767), and Survey and Mapping Division (SMD) verification standards.
-- **Simulation & Benchmark Caveats:** Climate scenarios in the Ghana Crisis Geospatial Analyzer are stress-test multipliers for planning, not forecasts. TerrainForge validation (`MAE 0.217 m`, `N=9`) reflects a low-relief coastal plain pilot and is distinct from the Analyzer's pre-validation DEM. EuroSAT classification uses a public dataset and does not represent Ghana-specific land-use accuracy.
+- **Simulation & Benchmark Caveats:** Climate scenarios in the Ghana Crisis Geospatial Analyzer are stress-test multipliers for planning, not forecasts. TerrainForge validation (`MAE 0.542 m`, `N=34` across 7 regions) includes small local subsets (Aburi N=2, Mim N=2, Bibiani N=1) and one Dodowa escarpment outlier (`6.184 m`), and is distinct from the Analyzer's pre-validation DEM. EuroSAT classification uses a public dataset and does not represent Ghana-specific land-use accuracy.
 - **NDA & Coursework Scope:** Populos Data repository details (`populos-supabase-sandbox`) are omitted under NDA. Acme Policy Assistant documents are synthetic coursework.
-- **AI Assistant Note:** The assistant answers solely from the 15-chunk 2026 archive corpus; always verify claims against linked DOIs and primary repositories.
+- **AI Assistant Note:** The assistant answers solely from the 16-chunk 2026 archive corpus; always verify claims against linked DOIs and primary repositories.
 
 ---
 

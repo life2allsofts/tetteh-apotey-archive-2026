@@ -33,8 +33,8 @@ const LESSONS_WRONG = [
     detail: '900,000 Ghana ft ≈ 274,320 m was a conversion artifact, not a broken EPSG:2136 parameter set. Corrected in v1.0.1.',
   },
   {
-    title: 'N=9 is a pilot, not a proof',
-    detail: 'TerrainForge was validated on one low-relief coastal cluster. High relief (Aburi Ridge) and forest canopy remain untested.',
+    title: 'July N=9 became August N=34 — still with edges',
+    detail: 'July flagged high relief and forest canopy as untested. August answered across 7 regions (5 terrain types), yet Aburi (N=2), Mim (N=2), and Bibiani (N=1) are small, SRTM edged flat forest baselines at Bibiani/Mim, and Dodowa SGGA6/90/69 hit a 6.184 m escarpment outlier.',
   },
   {
     title: 'EuroSAT is a public benchmark',
@@ -50,7 +50,7 @@ const LESSONS_WRONG = [
   },
   {
     title: 'The Analyzer’s DEM is pre-validation',
-    detail: 'The 0.217 m MAE belongs strictly to the TerrainForge constrained model, not the Analyzer’s elevation.ts.',
+    detail: 'The 0.542 m nationwide MAE belongs strictly to the TerrainForge constrained model, not the Analyzer’s elevation.ts.',
   },
   {
     title: 'Health RAG numbers need context',
@@ -66,7 +66,7 @@ const GOALS_2027 = [
   {
     group: 'Ship & Publish',
     items: [
-      'Publish the TerrainForge paper (written July 2026, paused for capstone).',
+      'Publish the TerrainForge paper (drafted July, expanded nationwide August 2026).',
       'Execute the DSR evaluation for ITA-Cadastral-Studio.',
       'ITA-Cadastral-Studio v1.0 in a licensed surveyor’s office that is not mine.',
       'Release ITA-Gh-Surveyor GPS on the Play Store.',
@@ -75,8 +75,8 @@ const GOALS_2027 = [
   {
     group: 'Validate',
     items: [
-      'Expand terrain validation to N > 100 across Aburi Ridge and forest canopy.',
-      'Run side-by-side Kriging comparisons on identical datasets.',
+      'Extend TerrainForge beyond N=34 toward N > 100 along the Aburi/Akwapim escarpment and savannah zones.',
+      'Address the Dodowa boundary outlier with adaptive kriging semivariograms and airborne LiDAR checks.',
       'One licensed surveyor using the software in the field.',
     ],
   },

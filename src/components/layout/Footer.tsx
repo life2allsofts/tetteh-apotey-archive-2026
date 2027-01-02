@@ -88,8 +88,9 @@ export function Footer({ theme, onThemeChange }: FooterProps) {
                 Simulation &amp; Benchmark Caveats:
               </strong>{' '}
               Climate scenarios in the Ghana Crisis Geospatial Analyzer are stress-test multipliers
-              for planning, not forecasts. TerrainForge validation (MAE 0.217 m, N=9) reflects a
-              low-relief coastal plain pilot and is distinct from the Analyzer’s pre-validation DEM.
+              for planning, not forecasts. TerrainForge validation (MAE 0.542 m, N=34 across 7
+              regions) includes small local subsets (Aburi N=2, Mim N=2, Bibiani N=1) and one Dodowa
+              escarpment outlier (6.184 m), and is distinct from the Analyzer’s pre-validation DEM.
               EuroSAT classification uses a public dataset and does not represent Ghana-specific
               land-use accuracy.
             </p>

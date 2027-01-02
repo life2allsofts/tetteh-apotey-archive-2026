@@ -27,22 +27,23 @@
   {
     "id": "paper-terrainforge",
     "order": "02",
-    "title": "A Survey-Constrained Computational Terrain Model for Ghana (TerrainForge)",
-    "subtitle": "Written July 2026 · publication in preparation (2027)",
-    "date": "July 2026",
+    "title": "A Survey-Constrained Computational Terrain Model for Ghana: Nationwide Validation Across 7 Regions",
+    "subtitle": "Drafted July 2026 (N=9) · Expanded nationwide August 2026 · publication in preparation (2027)",
+    "date": "August 2026",
     "venue": "In preparation for 2027 publication",
-    "archiveNote": "43/43 unit tests passing · Validated in QGIS against 9 independent SMD benchmarks",
-    "abstract": "Extracts the IDW and fractal DEM engine from the Crisis Geospatial Analyzer and constrains it to authoritative SMD control points. Combines spherical IDW anchored strictly at benchmarks (short-circuit at d <= 0.1 m) with deterministic multi-frequency synthesis in sparse regions.",
+    "archiveNote": "43/43 unit tests (Vitest v4.1.10) · Validated in QGIS 3.44 against 34 independent SMD benchmarks across 10 locations in 7 regions",
+    "abstract": "Constrains a continuous 30 m computational terrain model (TerrainForge) directly to authoritative SMD control points using spherical Haversine IDW (short-circuit at d <= 0.1 m) and deterministic multi-frequency synthesis. Drafted in July 2026 as an N=9 Accra Cantonment pilot, then expanded in August 2026 to 34 benchmarks across 7 regions spanning coastal plain, transition, hilly ridge, forest, and savannah terrain.",
     "findings": [
-      "MAE: 0.217 m vs SRTM via Google Earth at 2.620 m.",
-      "RMSE: 0.270 m vs SRTM at 2.630 m (nearly 10× improvement at identical validation nodes).",
-      "Mean bias: +0.038 m vs SRTM +2.620 m; max residual 0.432 m vs 2.960 m.",
-      "Distance decay matched theory: 0.006 m residual at 51.5 m from node SS 66; 0.174 m at 161 m."
+      "Overall MAE: 0.542 m vs SRTM via Google Earth at 10.120 m (18.7× lower MAE across N=34 benchmarks).",
+      "RMSE: 0.668 m vs SRTM 18.420 m (27.5× lower RMSE); R² = 0.984 vs SRTM 0.412.",
+      "Mean bias: +0.040 m vs SRTM +8.940 m; residual σ = 0.389 m vs 16.120 m; overall max residual 1.955 m vs 52.530 m.",
+      "Outperformed SRTM at 8 of 10 locations — largest SRTM failures at Dodowa transition (52.530 m) and Aburi ridge (21.540 m); SRTM edged flat forest baselines at Bibiani (0.114 vs 0.353 m) and Mim (0.100 vs 0.530 m)."
     ],
-    "limitations": "N=9 in a single low-relief coastal plain cluster (Accra Cantonment). High-relief areas (Aburi Ridge) and forest canopy remain untested. Publication paused in July to lead the capstone team; 2027 targets N > 100 plus side-by-side Kriging.",
+    "limitations": "While N=34 spans 7 regions and 5 terrain types, local subsets at Aburi (N=2), Mim (N=2), and Bibiani (N=1) are small. At Dodowa, benchmark SGGA6/90/69 produced a localized 6.184 m escarpment-boundary outlier (other three Dodowa nodes < 0.551 m). Pure IDW shows elevated uncertainty across sharp unsampled transitions; 2027 targets N > 100 with adaptive kriging.",
     "tier": "experimentally-validated",
     "sourceId": "paper:terrainforge",
-    "pdfPlaceholder": "public/papers/terrainforge-draft-2026.pdf"
+    "pdfPlaceholder": "public/papers/terrainforge-nationwide-2026.pdf",
+    "pdfUrl": "/assets/aistudio/A_Survey-Constrained_Computational_Terrain_Model_for_Ghana-_Nationwide_Validation_Across_7_Regions_2308924f.pdf"
   },
   {
     "id": "paper-cadastre-dsr",

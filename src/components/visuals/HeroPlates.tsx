@@ -18,7 +18,7 @@ export function HeroPlates() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4" style={{ borderColor: 'var(--border)' }}>
         <div>
           <p className="font-mono text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>
-            {plate === 'terrainforge' ? 'Plate 01 · Accra Cantonment Pilot (N=9)' : 'Plate 02 · EPSG:2136 Regional Error'}
+            {plate === 'terrainforge' ? 'Plate 01 · Nationwide Validation (N=34, 7 Regions)' : 'Plate 02 · EPSG:2136 Regional Error'}
           </p>
           <h2 className="mt-0.5 font-display text-lg font-medium" style={{ color: 'var(--text)' }}>
             {plate === 'terrainforge' ? 'TerrainForge DEM vs SRTM' : 'Ghana Grid RMS Coast to Inland'}
@@ -67,11 +67,11 @@ export function HeroPlates() {
             viewBox="0 0 460 230"
             className="h-auto w-full"
             role="img"
-            aria-label="Comparison chart showing TerrainForge MAE 0.217 m, RMSE 0.270 m, mean bias +0.038 m, max residual 0.432 m versus SRTM MAE 2.620 m, RMSE 2.630 m, mean bias +2.620 m, max residual 2.960 m"
+            aria-label="Comparison chart across 34 benchmarks in 7 regions showing TerrainForge MAE 0.542 m, RMSE 0.668 m, and mean bias +0.040 m versus SRTM MAE 10.120 m, RMSE 18.420 m, and mean bias +8.940 m (R squared 0.984 vs 0.412)"
           >
-            {/* Horizontal grid lines */}
-            {[0, 1, 2, 3].map((val) => {
-              const y = 188 - (val / 3.2) * 148;
+            {/* Horizontal grid lines: linear 0–20 m scale */}
+            {[0, 5, 10, 15, 20].map((val) => {
+              const y = 188 - (val / 21) * 144;
               return (
                 <g key={val}>
                   <line
@@ -90,35 +90,34 @@ export function HeroPlates() {
                     fontSize="11"
                     fontFamily="var(--font-mono)"
                   >
-                    {val.toFixed(0)}m
+                    {val}m
                   </text>
                 </g>
               );
             })}
 
-            {/* Metric pairs: max scale 3.2 m */}
+            {/* Aggregate Table 3 metrics (linear 0–20 m; peak residuals noted in caption) */}
             {[
-              { label: 'MAE', tf: 0.217, srtm: 2.62, x: 90 },
-              { label: 'RMSE', tf: 0.27, srtm: 2.63, x: 185 },
-              { label: 'Mean bias', tf: 0.038, srtm: 2.62, x: 280 },
-              { label: 'Max resid.', tf: 0.432, srtm: 2.96, x: 375 },
+              { label: 'MAE (18.7×)', tf: 0.542, srtm: 10.12, x: 120 },
+              { label: 'RMSE (27.5×)', tf: 0.668, srtm: 18.42, x: 248 },
+              { label: 'Mean bias', tf: 0.04, srtm: 8.94, x: 376 },
             ].map((item) => {
-              const hTf = Math.max(4, (item.tf / 3.2) * 148);
-              const hSrtm = Math.max(4, (item.srtm / 3.2) * 148);
+              const hTf = Math.max(4, (item.tf / 21) * 144);
+              const hSrtm = Math.max(4, (item.srtm / 21) * 144);
               const yTf = 188 - hTf;
               const ySrtm = 188 - hSrtm;
               return (
                 <g key={item.label}>
                   <rect
-                    x={item.x - 20}
+                    x={item.x - 24}
                     y={yTf}
-                    width="22"
+                    width="26"
                     height={hTf}
                     rx="2"
                     fill="var(--accent)"
                   />
                   <text
-                    x={item.x - 9}
+                    x={item.x - 11}
                     y={yTf - 6}
                     textAnchor="middle"
                     fill="var(--text)"
@@ -129,16 +128,16 @@ export function HeroPlates() {
                   </text>
 
                   <rect
-                    x={item.x + 6}
+                    x={item.x + 8}
                     y={ySrtm}
-                    width="22"
+                    width="26"
                     height={hSrtm}
                     rx="2"
                     fill="var(--secondary-data)"
                     fillOpacity="0.82"
                   />
                   <text
-                    x={item.x + 17}
+                    x={item.x + 21}
                     y={ySrtm - 6}
                     textAnchor="middle"
                     fill="var(--text-secondary)"
@@ -239,11 +238,11 @@ export function HeroPlates() {
       >
         <span>
           {plate === 'terrainforge'
-            ? 'Distance decay: 0.006 m at 51.5 m from SS 66 · 0.174 m at 161 m'
+            ? 'R² 0.984 vs 0.412 · Max resid. 1.955 m vs 52.530 m (Dodowa outlier 6.184 m)'
             : '490 control points · 34 benchmarks · 70% Accra RMS reduction'}
         </span>
         <span className="font-mono">
-          {plate === 'terrainforge' ? '43/43 tests' : 'DOI 10.5281/zenodo.25836411'}
+          {plate === 'terrainforge' ? '43/43 tests · 8/10 locs' : 'DOI 10.5281/zenodo.25836411'}
         </span>
       </div>
     </div>

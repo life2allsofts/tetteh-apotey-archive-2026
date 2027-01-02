@@ -78,6 +78,7 @@ export interface ResearchPaper {
   tier: VerificationTier;
   sourceId: string;
   pdfPlaceholder: string;
+  pdfUrl?: string;
 }
 
 export interface ChatNode {

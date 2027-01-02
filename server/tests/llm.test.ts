@@ -7,9 +7,9 @@ import type { RetrievedChunk } from '../ragRetriever.ts';
 const sampleChunks: RetrievedChunk[] = [
   {
     id: 'paper:terrainforge',
-    source: 'TerrainForge Manuscript',
+    source: 'TerrainForge Nationwide Validation Paper',
     sectionAnchor: 'research',
-    text: 'TerrainForge achieved MAE 0.217 m vs SRTM 2.620 m across 9 independent SMD benchmarks.',
+    text: 'TerrainForge achieved MAE 0.542 m vs SRTM 10.120 m across 34 independent SMD benchmarks in 7 regions.',
     score: 0.9,
   },
 ];
@@ -17,7 +17,7 @@ const sampleChunks: RetrievedChunk[] = [
 test('parseStructuredPayload filters invalid citations and validates schema', () => {
   const parsed = parseStructuredPayload(
     JSON.stringify({
-      answer: 'TerrainForge achieved 0.217 m MAE [paper:terrainforge].',
+      answer: 'TerrainForge achieved 0.542 m MAE [paper:terrainforge].',
       citations: ['[paper:terrainforge]', 'nonexistent:id'],
       confidence: 'high',
     }),
@@ -39,7 +39,7 @@ test('retries once on transient 503 and succeeds', async () => {
         throw err;
       }
       return JSON.stringify({
-        answer: 'MAE was 0.217 m [paper:terrainforge].',
+        answer: 'MAE was 0.542 m [paper:terrainforge].',
         citations: ['paper:terrainforge'],
         confidence: 'high',
       });

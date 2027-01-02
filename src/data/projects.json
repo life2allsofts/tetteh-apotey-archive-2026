@@ -46,13 +46,13 @@
     "id": "terrainforge",
     "name": "TerrainForge",
     "category": "Geospatial",
-    "period": "Jul 2026",
+    "period": "Jul–Aug 2026",
     "summary": "Survey-constrained computational terrain model anchoring spherical IDW strictly to authoritative SMD benchmarks.",
-    "details": "Extracted from the Analyzer's DEM engine and constrained to SMD control nodes (short-circuit at d <= 0.1 m) with deterministic multi-frequency synthesis for sparse areas. Validated in QGIS against 9 independent SMD benchmarks in Accra Cantonment.",
-    "techStack": ["TypeScript", "Spherical IDW", "QGIS"],
+    "details": "Drafted in July 2026 (N=9 Accra pilot) and expanded in August 2026 across 10 locations in 7 regions (34 SMD benchmarks, 5 terrain types) in QGIS 3.44. Uses spherical Haversine IDW (short-circuit at d <= 0.1 m) plus deterministic multi-frequency synthesis at 30 m GeoTIFF resolution.",
+    "techStack": ["TypeScript", "Spherical IDW", "QGIS 3.44", "Vitest"],
     "tier": "experimentally-validated",
-    "metrics": ["MAE 0.217 m", "RMSE 0.270 m (vs 2.630 m SRTM)", "43/43 unit tests"],
-    "lessons": "N=9 on a low-relief coastal plain is a strong pilot, not a national proof. Aburi Ridge, high relief, and forest canopy testing (N > 100) plus side-by-side Kriging are queued for 2027.",
+    "metrics": ["MAE 0.542 m (N=34)", "18.7× lower vs SRTM", "R² 0.984 · 43/43 tests"],
+    "lessons": "Testing July's stated limitations answered Aburi Ridge and forest canopy across 7 regions, while surfacing small local subsets (Aburi N=2, Mim N=2, Bibiani N=1) and one 6.184 m escarpment outlier at Dodowa SGGA6/90/69. 2027 targets N > 100 and adaptive kriging.",
     "sourceId": "paper:terrainforge"
   },
   {

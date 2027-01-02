@@ -24,10 +24,25 @@ const TIER_LABEL_MAP: Record<VerificationTier, string> = {
 };
 
 const DEM_COMPARISON = [
-  { metric: 'MAE', terrainforge: '0.217 m', srtm: '2.620 m' },
-  { metric: 'RMSE', terrainforge: '0.270 m', srtm: '2.630 m' },
-  { metric: 'Mean bias', terrainforge: '+0.038 m', srtm: '+2.620 m' },
-  { metric: 'Max residual', terrainforge: '0.432 m', srtm: '2.960 m' },
+  { metric: 'MAE', terrainforge: '0.542 m', srtm: '10.120 m' },
+  { metric: 'RMSE', terrainforge: '0.668 m', srtm: '18.420 m' },
+  { metric: 'Mean bias', terrainforge: '+0.040 m', srtm: '+8.940 m' },
+  { metric: 'Std dev (σ)', terrainforge: '0.389 m', srtm: '16.120 m' },
+  { metric: 'R²', terrainforge: '0.984', srtm: '0.412' },
+  { metric: 'Max residual*', terrainforge: '1.955 m', srtm: '52.530 m' },
+];
+
+const LOCATION_BREAKDOWN = [
+  { location: 'Accra', region: 'Greater Accra', terrain: 'Coastal plain', n: 9, tf: '0.217 m', srtm: '2.280 m', note: '10.5×' },
+  { location: 'Dodowa', region: 'Greater Accra', terrain: 'Transition', n: 4, tf: '1.797 m', srtm: '52.530 m', note: '29.2×' },
+  { location: 'Aburi*', region: 'Eastern', terrain: 'Hilly / ridge', n: 2, tf: '1.225 m', srtm: '21.540 m', note: '17.6×' },
+  { location: 'Enchi', region: 'Western North', terrain: 'Forest', n: 3, tf: '1.317 m', srtm: '8.020 m', note: '6.1×' },
+  { location: 'Asankragwa', region: 'Western', terrain: 'Forest', n: 3, tf: '0.710 m', srtm: '6.380 m', note: '9.0×' },
+  { location: 'Wiaso', region: 'Western North', terrain: 'Forest', n: 3, tf: '0.401 m', srtm: '6.390 m', note: '15.9×' },
+  { location: 'Bibiani*', region: 'Western', terrain: 'Forest', n: 1, tf: '0.353 m', srtm: '0.114 m', note: 'Baseline' },
+  { location: 'Mim*', region: 'Ahafo', terrain: 'Forest', n: 2, tf: '0.530 m', srtm: '0.100 m', note: 'Baseline' },
+  { location: 'Sunyani', region: 'Bono', terrain: 'Forest / sav.', n: 4, tf: '0.669 m', srtm: '2.650 m', note: '4.0×' },
+  { location: 'Bui', region: 'Savannah', terrain: 'Savannah', n: 3, tf: '0.119 m', srtm: '1.490 m', note: '12.5×' },
 ];
 
 export function ResearchSection() {
@@ -181,7 +196,7 @@ export function ResearchSection() {
                     {paper.id === 'paper-terrainforge' ? (
                       <div className="rounded-md border p-4" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-subtle)' }}>
                         <p className="text-xs font-semibold" style={{ color: 'var(--text)' }}>
-                          QGIS validation (N=9, Accra Cantonment)
+                          QGIS 3.44 validation (N=34, 7 regions)
                         </p>
                         <table className="mt-3 w-full text-left text-xs">
                           <thead>
@@ -194,19 +209,22 @@ export function ResearchSection() {
                           <tbody className="font-mono tabular-nums">
                             {DEM_COMPARISON.map((row) => (
                               <tr key={row.metric} className="border-b last:border-b-0" style={{ borderColor: 'var(--border)' }}>
-                                <td className="py-2 font-sans" style={{ color: 'var(--text-secondary)' }}>
+                                <td className="py-1.5 font-sans" style={{ color: 'var(--text-secondary)' }}>
                                   {row.metric}
                                 </td>
-                                <td className="py-2 font-semibold" style={{ color: 'var(--accent)' }}>
+                                <td className="py-1.5 font-semibold" style={{ color: 'var(--accent)' }}>
                                   {row.terrainforge}
                                 </td>
-                                <td className="py-2" style={{ color: 'var(--text-muted)' }}>
+                                <td className="py-1.5" style={{ color: 'var(--text-muted)' }}>
                                   {row.srtm}
                                 </td>
                               </tr>
                             ))}
                           </tbody>
                         </table>
+                        <p className="mt-2.5 text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                          *Table 3 aggregate peak residual; §6.2 also notes a localized 6.184 m escarpment outlier at Dodowa <span className="font-mono">SGGA6/90/69</span>.
+                        </p>
                       </div>
                     ) : (
                       <div className="rounded-md border p-4" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-subtle)' }}>
@@ -226,9 +244,89 @@ export function ResearchSection() {
                 </div>
 
                 {paper.id === 'paper-terrainforge' && (
-                  <p className="mt-4 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                    Limitation: {paper.limitations} · PDF slot: <span className="font-mono">{paper.pdfPlaceholder}</span>
-                  </p>
+                  <div className="mt-4 space-y-3">
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                      Limitation: {paper.limitations}
+                      {paper.pdfUrl ? ' ' : (
+                        <>
+                          {' '}· PDF slot: <span className="font-mono">{paper.pdfPlaceholder}</span>
+                        </>
+                      )}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-4 text-xs">
+                      {paper.pdfUrl && (
+                        <a
+                          href={paper.pdfUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[34px] items-center gap-1.5 font-medium underline underline-offset-4 transition-opacity hover:opacity-80"
+                          style={{ color: 'var(--accent)' }}
+                        >
+                          <FileText className="h-3.5 w-3.5 shrink-0" />
+                          Read August 2026 PDF (18 pp.)
+                          <ExternalLink className="h-3 w-3 shrink-0" />
+                        </a>
+                      )}
+                    </div>
+
+                    <details
+                      className="rounded-md border px-4 py-3 text-xs"
+                      style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-subtle)' }}
+                    >
+                      <summary
+                        className="cursor-pointer font-medium select-none"
+                        style={{ color: 'var(--text)' }}
+                      >
+                        Per-location breakdown — all 10 locations across 7 regions (Table 2)
+                      </summary>
+                      <div className="mt-3 overflow-x-auto">
+                        <table className="w-full min-w-[560px] text-left text-xs">
+                          <thead>
+                            <tr className="border-b" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
+                              <th className="pb-2 pr-3 font-medium">Location</th>
+                              <th className="pb-2 pr-3 font-medium">Region</th>
+                              <th className="pb-2 pr-3 font-medium">Terrain</th>
+                              <th className="pb-2 pr-3 font-medium text-right">N</th>
+                              <th className="pb-2 pr-3 font-medium text-right">TerrainForge</th>
+                              <th className="pb-2 pr-3 font-medium text-right">SRTM</th>
+                              <th className="pb-2 font-medium text-right">Ratio</th>
+                            </tr>
+                          </thead>
+                          <tbody className="font-mono tabular-nums">
+                            {LOCATION_BREAKDOWN.map((row) => (
+                              <tr key={row.location} className="border-b last:border-b-0" style={{ borderColor: 'var(--border)' }}>
+                                <td className="py-1.5 pr-3 font-sans font-medium" style={{ color: 'var(--text)' }}>
+                                  {row.location}
+                                </td>
+                                <td className="py-1.5 pr-3 font-sans" style={{ color: 'var(--text-secondary)' }}>
+                                  {row.region}
+                                </td>
+                                <td className="py-1.5 pr-3 font-sans" style={{ color: 'var(--text-muted)' }}>
+                                  {row.terrain}
+                                </td>
+                                <td className="py-1.5 pr-3 text-right" style={{ color: 'var(--text-secondary)' }}>
+                                  {row.n}
+                                </td>
+                                <td className="py-1.5 pr-3 text-right font-semibold" style={{ color: 'var(--accent)' }}>
+                                  {row.tf}
+                                </td>
+                                <td className="py-1.5 pr-3 text-right" style={{ color: 'var(--text-muted)' }}>
+                                  {row.srtm}
+                                </td>
+                                <td className="py-1.5 text-right font-sans" style={{ color: 'var(--text-secondary)' }}>
+                                  {row.note}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <p className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                          *Local subsets with N ≤ 2 should be interpreted cautiously. TerrainForge beat SRTM at 8 of 10 locations; SRTM posted lower error on flat forest baselines at Bibiani and Mim.
+                        </p>
+                      </div>
+                    </details>
+                  </div>
                 )}
 
                 {/* DOI actions */}

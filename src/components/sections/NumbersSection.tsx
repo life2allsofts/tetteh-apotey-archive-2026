@@ -1,6 +1,7 @@
 const EVIDENCE_NUMBERS: Array<{ value: string; label: string; context: string }> = [
-  { value: '0.217 m', label: 'TerrainForge MAE', context: 'vs SRTM 2.620 m against 9 SMD benchmarks (coastal pilot)' },
-  { value: '10×', label: 'RMSE improvement', context: '0.270 m vs SRTM 2.630 m at identical validation nodes' },
+  { value: '0.542 m', label: 'TerrainForge MAE', context: 'vs SRTM 10.120 m across N=34 benchmarks, 7 regions (Accra 0.217 m)' },
+  { value: '18.7×', label: 'Lower MAE vs SRTM', context: 'RMSE 0.668 m vs 18.420 m (27.5× lower) at identical nodes' },
+  { value: '0.984', label: 'TerrainForge R²', context: 'vs SRTM 0.412 across 34 benchmarks · 5 terrain types' },
   { value: '490 / 34', label: 'Grid study dataset', context: 'Control points and benchmarks in the EPSG:2136 paper' },
   { value: '423', label: 'Real LC control pts', context: 'Trained the capstone Isolation Forest anomaly detector' },
   { value: '14', label: 'Data leaks caught', context: 'Identified and fixed in the Malware Classifier 3-day sprint' },
@@ -8,8 +9,7 @@ const EVIDENCE_NUMBERS: Array<{ value: string; label: string; context: string }>
   { value: '13M', label: 'AI Studio tokens', context: '33,866 agent steps across 2026 original builds' },
   { value: '103 / 43 / 21', label: 'Automated tests', context: 'ITA-Cadastral-Studio / TerrainForge / Crisis Analyzer' },
   { value: '16 / 216', label: 'NADMO safe havens', context: 'Regions and districts indexed in the Crisis Analyzer' },
-  { value: '494', label: 'GitHub contributions', context: 'Commit history adopted after 5+ untracked failed converters' },
-  { value: '5+', label: 'Pre-MSSE failures', context: 'Ghana Grid converter attempts lost to logic errors & no Git' },
+  { value: '494', label: 'GitHub contributions', context: 'Commit history built after 5+ untracked pre-MSSE failures' },
   { value: '0', label: 'Field adoption today', context: 'Licensed surveyors using the tools daily — target: 1 in 2027' },
 ];
 
