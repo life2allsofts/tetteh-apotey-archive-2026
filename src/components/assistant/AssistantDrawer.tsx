@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Loader2, RotateCcw, Send, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Loader2, Maximize2, Minimize2, RotateCcw, Send, X } from 'lucide-react';
 import corpusData from '../../data/corpus.json';
 import { useRagAssistant } from '../../hooks/useRagAssistant';
 import type { CorpusChunk } from '../../types';
@@ -7,6 +7,60 @@ import type { CorpusChunk } from '../../types';
 const corpusIndex = new Map<string, CorpusChunk>(
   (corpusData as CorpusChunk[]).map((c) => [c.id, c])
 );
+
+const DEFAULT_DRAWER_WIDTH = 520;
+const MIN_DRAWER_WIDTH = 380;
+const EXPAND_THRESHOLD_PX = 640;
+
+const STRUCTURED_LABEL_RE = /(?:^|\s)((?:Direct answer|Evidence|Exceptions|Interpretation|Caveat):)\s+/g;
+
+interface StructuredSection {
+  label?: string;
+  body: string;
+}
+
+function parseStructuredAnswer(text: string): StructuredSection[] {
+  const matches = Array.from(text.matchAll(STRUCTURED_LABEL_RE));
+  if (matches.length === 0) {
+    return [{ body: text }];
+  }
+
+  const sections: StructuredSection[] = [];
+  const firstMatch = matches[0];
+  if (firstMatch.index && firstMatch.index > 0) {
+    const intro = text.slice(0, firstMatch.index).trim();
+    if (intro) {
+      sections.push({ body: intro });
+    }
+  }
+
+  for (let i = 0; i < matches.length; i++) {
+    const current = matches[i];
+    const startIndex = (current.index ?? 0) + current[0].length;
+    const endIndex = i + 1 < matches.length ? matches[i + 1].index ?? text.length : text.length;
+    const body = text.slice(startIndex, endIndex).trim();
+    if (body) {
+      sections.push({ label: current[1], body });
+    }
+  }
+
+  return sections.length > 0 ? sections : [{ body: text }];
+}
+
+function getMaxDrawerWidth(): number {
+  if (typeof window === 'undefined') return 960;
+  return Math.max(DEFAULT_DRAWER_WIDTH, window.innerWidth - 32);
+}
+
+function getExpandedDrawerWidth(): number {
+  if (typeof window === 'undefined') return 780;
+  const target = Math.min(820, Math.max(680, Math.floor(window.innerWidth * 0.56)));
+  return Math.min(getMaxDrawerWidth(), target);
+}
+
+function clampDrawerWidth(width: number): number {
+  return Math.round(Math.max(MIN_DRAWER_WIDTH, Math.min(getMaxDrawerWidth(), width)));
+}
 
 const SUGGESTED_QUESTIONS = [
   'How did TerrainForge outperform SRTM?',
@@ -27,8 +81,44 @@ export function AssistantDrawer({ open, onClose, onNavigateToSection }: Assistan
   const { messages, isLoading, ask, clear } = useRagAssistant();
   const [input, setInput] = useState('');
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true
+  );
+  const [drawerWidth, setDrawerWidth] = useState(DEFAULT_DRAWER_WIDTH);
+  const [isResizing, setIsResizing] = useState(false);
+
   const endRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const dragStateRef = useRef<{ startX: number; startWidth: number } | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const syncViewport = () => {
+      setIsDesktop(mq.matches);
+      if (mq.matches) {
+        setDrawerWidth((prev) => clampDrawerWidth(prev));
+      }
+    };
+    syncViewport();
+    mq.addEventListener('change', syncViewport);
+    window.addEventListener('resize', syncViewport);
+    return () => {
+      mq.removeEventListener('change', syncViewport);
+      window.removeEventListener('resize', syncViewport);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isResizing) return;
+    const prevCursor = document.body.style.cursor;
+    const prevUserSelect = document.body.style.userSelect;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    return () => {
+      document.body.style.cursor = prevCursor;
+      document.body.style.userSelect = prevUserSelect;
+    };
+  }, [isResizing]);
 
   useEffect(() => {
     if (!isLoading) {
@@ -60,7 +150,55 @@ export function AssistantDrawer({ open, onClose, onNavigateToSection }: Assistan
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
+  const toggleExpandWidth = useCallback(() => {
+    setDrawerWidth((prev) =>
+      prev >= EXPAND_THRESHOLD_PX ? DEFAULT_DRAWER_WIDTH : getExpandedDrawerWidth()
+    );
+  }, []);
+
+  const handleResizePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDesktop) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragStateRef.current = { startX: e.clientX, startWidth: drawerWidth };
+    setIsResizing(true);
+  };
+
+  const handleResizePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current) return;
+    const deltaX = dragStateRef.current.startX - e.clientX;
+    setDrawerWidth(clampDrawerWidth(dragStateRef.current.startWidth + deltaX));
+  };
+
+  const handleResizePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    dragStateRef.current = null;
+    setIsResizing(false);
+  };
+
+  const handleResizeKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = e.shiftKey ? 64 : 32;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setDrawerWidth((prev) => clampDrawerWidth(prev + step));
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setDrawerWidth((prev) => clampDrawerWidth(prev - step));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setDrawerWidth(getMaxDrawerWidth());
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setDrawerWidth(DEFAULT_DRAWER_WIDTH);
+    }
+  };
+
   if (!open) return null;
+
+  const isExpanded = drawerWidth >= EXPAND_THRESHOLD_PX;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,27 +218,64 @@ export function AssistantDrawer({ open, onClose, onNavigateToSection }: Assistan
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="assistant-drawer-title"
-      onClick={onClose}
-    >
+    <>
+      {/* Mobile-only backdrop scrim so desktop keeps the archive crisp and interactive */}
+      <div
+        className="fixed inset-0 z-40 bg-black/45 backdrop-blur-xs md:hidden"
+        aria-hidden="true"
+        onClick={onClose}
+      />
+
       <aside
-        className="flex h-full w-full max-w-lg flex-col border-l shadow-xl"
+        role="dialog"
+        aria-labelledby="assistant-drawer-title"
+        className={`fixed top-0 right-0 z-50 flex h-full w-full flex-col border-l shadow-2xl ${
+          isResizing ? '' : 'transition-[width] duration-150 ease-out'
+        }`}
         style={{
+          width: isDesktop ? `${drawerWidth}px` : undefined,
           backgroundColor: 'var(--bg-elevated)',
           borderColor: 'var(--border-strong)',
         }}
-        onClick={(e) => e.stopPropagation()}
       >
+        {/* Desktop left-edge resize handle */}
+        <div
+          role="separator"
+          tabIndex={0}
+          aria-orientation="vertical"
+          aria-label="Resize assistant panel"
+          aria-valuemin={MIN_DRAWER_WIDTH}
+          aria-valuemax={getMaxDrawerWidth()}
+          aria-valuenow={drawerWidth}
+          title="Drag to resize · Double-click to expand or restore"
+          onPointerDown={handleResizePointerDown}
+          onPointerMove={handleResizePointerMove}
+          onPointerUp={handleResizePointerUp}
+          onPointerCancel={handleResizePointerUp}
+          onDoubleClick={toggleExpandWidth}
+          onKeyDown={handleResizeKeyDown}
+          className="group absolute top-0 -left-1.5 z-10 hidden h-full w-3 cursor-col-resize items-center justify-center touch-none select-none md:flex focus-visible:outline-none"
+        >
+          <span
+            className={`h-full w-[2px] transition-opacity ${
+              isResizing ? 'opacity-100' : 'opacity-0 group-hover:opacity-80 group-focus-visible:opacity-100'
+            }`}
+            style={{ backgroundColor: 'var(--accent)' }}
+          />
+          <span
+            className={`absolute h-10 w-1 rounded-full transition-opacity ${
+              isResizing ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'
+            }`}
+            style={{ backgroundColor: 'var(--border-strong)' }}
+          />
+        </div>
+
         {/* Header */}
         <div
           className="flex items-start justify-between gap-4 border-b px-5 py-4"
           style={{ borderColor: 'var(--border)' }}
         >
-          <div>
+          <div className="min-w-0">
             <h2
               id="assistant-drawer-title"
               className="font-display text-xl font-medium"
@@ -112,7 +287,7 @@ export function AssistantDrawer({ open, onClose, onNavigateToSection }: Assistan
               Grounded retrieval with citations across papers, tooling logs, and milestones.
             </p>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             {messages.length > 0 && (
               <button
                 type="button"
@@ -125,6 +300,16 @@ export function AssistantDrawer({ open, onClose, onNavigateToSection }: Assistan
                 <RotateCcw className="h-4 w-4" />
               </button>
             )}
+            <button
+              type="button"
+              onClick={toggleExpandWidth}
+              className="hidden min-h-[38px] min-w-[38px] items-center justify-center rounded-md border cursor-pointer transition-colors md:inline-flex"
+              style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+              aria-label={isExpanded ? 'Restore default panel width' : 'Expand panel width'}
+              title={isExpanded ? 'Restore default width' : 'Expand width'}
+            >
+              {isExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
             <button
               type="button"
               onClick={onClose}
@@ -212,8 +397,8 @@ export function AssistantDrawer({ open, onClose, onNavigateToSection }: Assistan
                   </div>
                 ) : (
                   <div
-                    className={`max-w-[92%] rounded-md border px-4 py-3 text-sm leading-relaxed ${
-                      msg.role === 'user' ? 'text-right' : 'text-left'
+                    className={`rounded-md border px-4 py-3 text-[13.5px] leading-relaxed ${
+                      msg.role === 'user' ? 'max-w-[88%] text-right' : 'w-full text-left'
                     }`}
                     style={{
                       backgroundColor:
@@ -222,7 +407,24 @@ export function AssistantDrawer({ open, onClose, onNavigateToSection }: Assistan
                       color: 'var(--text)',
                     }}
                   >
-                    <p className="whitespace-pre-wrap">{msg.text}</p>
+                    {msg.role === 'assistant' ? (
+                      <div className="space-y-2">
+                        {parseStructuredAnswer(msg.text).map((section, idx) => (
+                          <p key={idx} className="whitespace-pre-wrap">
+                            {section.label ? (
+                              <>
+                                <strong className="font-semibold" style={{ color: 'var(--text)' }}>
+                                  {section.label}
+                                </strong>{' '}
+                              </>
+                            ) : null}
+                            {section.body}
+                          </p>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="whitespace-pre-wrap">{msg.text}</p>
+                    )}
 
                     {msg.citations && msg.citations.length > 0 && (
                       <div
@@ -317,6 +519,6 @@ export function AssistantDrawer({ open, onClose, onNavigateToSection }: Assistan
           </p>
         </form>
       </aside>
-    </div>
+    </>
   );
 }
