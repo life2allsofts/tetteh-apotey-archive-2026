@@ -49,7 +49,7 @@ export default function App() {
             <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="flex flex-col justify-center lg:col-span-6">
                 <p className="font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
-                  2026 Year in Review · Accra, Ghana · Licensed Land Surveyor No. 520
+                  2026 Year in Review · Compiled January 2027 · Accra, Ghana · Licensed Land Surveyor No. 520
                 </p>
 
                 <h1

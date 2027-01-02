@@ -32,3 +32,8 @@ test('retrieves TerrainForge audit chunk for limitations and audit query', () =>
   );
   assert.equal(results[0].id, 'paper:terrainforge-audit');
 });
+
+test('retrieves archive tooling chunk for how the archive itself was built', () => {
+  const results = retriever.retrieve('How was the archive itself built?', 3);
+  assert.equal(results[0].id, 'tooling:archive-build-jan2027');
+});

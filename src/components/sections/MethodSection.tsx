@@ -61,7 +61,9 @@ export function MethodSection() {
           <p className="mt-3 text-[15px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Documented in project-level <span className="font-mono text-xs">ai-tooling.md</span>{' '}
             files between February and June 2026. The invariant across every topology: the human is
-            the integration layer.
+            the integration layer. This archive itself was built with the same four-session
+            orchestration workflow — see <span className="font-mono text-xs">docs/ai-tooling.md</span>{' '}
+            (<span className="font-mono text-xs">[tooling:archive-build-jan2027]</span>).
           </p>
         </div>
 

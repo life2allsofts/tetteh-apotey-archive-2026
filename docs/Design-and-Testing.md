@@ -3,7 +3,8 @@
 **Author:** Isaac Tetteh-Apotey
 **Version:** v1.0.0
 **Last Updated:** 2 January 2027
-**Related:** [AI Tooling & Development Provenance](ai-tooling.md)
+**Archive Period:** 2026 (January–December 2026) · **Build Period:** January 2027
+**Related:** [AI Tooling & Development Provenance](ai-tooling.md) (`tooling:archive-build-jan2027`)
 
 ---
 
@@ -13,11 +14,11 @@ The 2026 Interactive Archive is a full-stack web application documenting the yea
 
 Key capabilities include:
 
-- **Grounded RAG assistant:** TF-IDF cosine retrieval over a 17-chunk local corpus (`src/data/corpus.json`), strict JSON schema response from Gemini, clickable `[source_id]` citations, and a 100-entry in-memory LRU cache.
+- **Grounded RAG assistant:** TF-IDF cosine retrieval over an 18-chunk local corpus (`src/data/corpus.json`), strict JSON schema response from Gemini, clickable `[source_id]` citations, and a 100-entry in-memory LRU cache.
 - **Data-driven narrative sections:** 15-milestone chronological record, three research papers with bundled PDFs and DOIs, 11 featured projects plus the 11 Hugging Face Spaces catalog, interactive parallel multi-chat topology explorer, and a "What I Got Wrong" ledger.
 - **Five switchable color themes:** Archival Paper (light) plus Midnight, Emerald, Crimson, and Amber (dark), controlled by CSS custom properties and persisted in `localStorage`.
 - **Inline SVG validation plates:** interactive TerrainForge DEM vs SRTM chart and Ghana Grid RMS error chart, rendered with zero external image dependencies.
-- **Offline-safe automated testing:** 10 deterministic tests using Node's built-in `node:test` runner; external Gemini and network calls are mocked.
+- **Offline-safe automated testing:** 11 deterministic tests using Node's built-in `node:test` runner; external Gemini and network calls are mocked.
 - **Resilience by design:** 10s upstream timeout with graceful corpus-excerpt fallback, exponential backoff on transient 5xx, 429 quota fast-fail, structured `AiServiceError` propagation, and strict citation filtering.
 
 ---
@@ -57,7 +58,7 @@ flowchart TB
     end
 
     subgraph DATA["DATA LAYER (src/data/*.json)"]
-        CORPUS["corpus.json<br/>(17 pre-chunked sources)"]
+        CORPUS["corpus.json<br/>(18 pre-chunked sources)"]
         TIMELINE["timeline.json"]
         PROJECTS["projects.json"]
         SPACES["spaces.json"]
@@ -123,7 +124,7 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     DEV["Local dev<br/>npm run dev (tsx server.ts)"] --> LINT["npm run lint<br/>tsc --noEmit"]
-    LINT --> TEST["npm test<br/>node:test (10 tests)"]
+    LINT --> TEST["npm test<br/>node:test (11 tests)"]
     TEST --> BUILD["npm run build<br/>vite build -> dist/"]
     BUILD --> START["NODE_ENV=production<br/>npm start (node server.ts)"]
     START --> DEPLOY["Vercel<br/>tetteh-apotey-archive-2026.vercel.app"]
@@ -201,7 +202,7 @@ tetteh-apotey-archive-2026/
 | `spaces.json` | Dated inventory of all 11 Hugging Face Spaces deployed in 2026. |
 | `research.json` | Three research papers with DOIs, abstracts, findings, limitations, and direct `/papers/*.pdf` links. |
 | `methodology.json` | Four parallel multi-chat topology runs (Malware Classifier, Acme, Capstone, Analyzer) with tool-split distributions. |
-| `corpus.json` | 17 pre-chunked grounding passages: `{ id, source, sectionAnchor, text }`. |
+| `corpus.json` | 18 pre-chunked grounding passages: `{ id, source, sectionAnchor, text }`. |
 
 ### 4.3 Backend Core (`server/`)
 
@@ -258,12 +259,12 @@ tetteh-apotey-archive-2026/
 
 ### 6.1 Test Suite Coverage
 
-All 10 automated tests are built with Node's native test runner (`node:test` + `node:assert/strict`) executed via `tsx`. Tests are deterministic and offline-safe: external Gemini calls are stubbed.
+All 11 automated tests are built with Node's native test runner (`node:test` + `node:assert/strict`) executed via `tsx`. Tests are deterministic and offline-safe: external Gemini calls are stubbed.
 
 | Suite | Tests | Coverage |
 | :--- | :---: | :--- |
 | `server/tests/llm.test.ts` | 5 | `parseStructuredPayload` schema validation & invalid-citation filtering; 503 retry with exponential backoff; 429 fast-fail without retry; structured `MISSING_API_KEY` error; clean 10s timeout without retry |
-| `server/tests/rag.test.ts` | 5 | Top-1 retrieval for "false easting discrepancy" (`zenodo:25836411`), "TerrainForge MAE" (`paper:terrainforge`), "Licence No. 520" (`timeline:dec2026`), "EuroSAT ResNet-18" (`hf:eurosat-may2026`), and "limitations or audit checks" (`paper:terrainforge-audit`) |
+| `server/tests/rag.test.ts` | 6 | Top-1 retrieval for "false easting discrepancy" (`zenodo:25836411`), "TerrainForge MAE" (`paper:terrainforge`), "Licence No. 520" (`timeline:dec2026`), "EuroSAT ResNet-18" (`hf:eurosat-may2026`), "limitations or audit checks" (`paper:terrainforge-audit`), and "how the archive itself was built" (`tooling:archive-build-jan2027`) |
 
 ### 6.2 Local Verification Commands
 
@@ -274,7 +275,7 @@ npm install
 # 2. Type check
 npm run lint
 
-# 3. Run all 10 offline tests
+# 3. Run all 11 offline tests
 npm test
 
 # 4. Production build
@@ -318,9 +319,9 @@ NODE_ENV=production npm start
 
 ## 8. Known Limitations & Non-Claims
 
-1. **AI assistant is scoped to a 17-chunk local corpus.** Answers not represented in the corpus are refused, not invented. It is not a general-purpose chatbot.
+1. **AI assistant is scoped to an 18-chunk local corpus.** Answers not represented in the corpus are refused, not invented. It is not a general-purpose chatbot.
 2. **Corpus is static.** Editing `src/data/corpus.json` requires a server restart (or Vercel redeploy) to take effect.
-3. **No vector embeddings.** Retrieval uses TF-IDF cosine similarity + identifier phrase boost — fast, offline-safe, and good enough for 17 chunks, but not semantic.
+3. **No vector embeddings.** Retrieval uses TF-IDF cosine similarity + identifier phrase boost — fast, offline-safe, and good enough for 18 chunks, but not semantic.
 4. **Rate-limit state is process-local.** The 100-entry LRU cache is in-memory and resets on serverless cold starts.
 5. **Pre-publication audit items are documented, not resolved.** Three TerrainForge audit checks remain queued before the 2027 paper submission (weighted MAE reconciliation, 6.184 vs 1.955 m max residual, Algorithm 1 pseudocode).
 6. **Small local subsets in TerrainForge.** Aburi (N=2), Mim (N=2), Bibiani (N=1) are documented as local indicators, not regional averages.
@@ -332,7 +333,7 @@ NODE_ENV=production npm start
 ## 9. Testing Checklist
 
 - [x] `npm run lint` clean
-- [x] `npm test` — 10/10 pass (llm 5, rag 5)
+- [x] `npm test` — 11/11 pass (llm 5, rag 6)
 - [x] `npm run build` succeeds
 - [x] Local dev cold/warm queries verified
 - [x] Vercel prod queries verified (1.4–5.8s, high confidence)

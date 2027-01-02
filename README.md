@@ -7,7 +7,7 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 [![Google AI](https://img.shields.io/badge/Google%20AI-Grounded%20RAG-orange)](https://ai.google.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.x-blue)](https://www.typescriptlang.org/)
-[![Tests](https://img.shields.io/badge/tests-10%20offline--safe-success)](server/tests/)
+[![Tests](https://img.shields.io/badge/tests-11%20offline--safe-success)](server/tests/)
 [![Status](https://img.shields.io/badge/status-implemented%20%C2%B7%20demonstrated%20%C2%B7%20validated-blue)](#research-three-papers-one-thread)
 
 > **Screenshot pending:** Once committed, add `public/screenshots/hero-qgis-validation.png` (and uncomment/restore the hero image embed). Until local screenshots are added, the live app renders interactive inline SVG validation plates (TerrainForge DEM vs SRTM and Ghana Grid EPSG:2136 RMS error) so there are no broken images.
@@ -100,7 +100,7 @@ Actual stack implemented in this repository (contrasted with the earlier planned
 | **AI / RAG** | `@google/genai` (`^2.4.0`), `ai.interactions.create` (`gemini-helium`), TF-IDF cosine similarity | Server-side grounded JSON schema (`store: false`), with `User-Agent: aistudio-build`. |
 | **Backend (API)** | Express 4 (`server.ts`, Node 22 + `tsx` in dev) | Mounts Vite middleware in dev, serves `dist/` in production, handles `/api/ask` and `/api/health`. |
 | **Icons** | Lucide React (`^0.546.0`) | Consistent affordance-only iconography. |
-| **Testing** | Node built-in `node:test`, `node:assert/strict`, `tsx` | 10 deterministic, offline-safe unit tests (`rag.test.ts`, `llm.test.ts`). No Supertest dependency required. |
+| **Testing** | Node built-in `node:test`, `node:assert/strict`, `tsx` | 11 deterministic, offline-safe unit tests (`rag.test.ts`, `llm.test.ts`). No Supertest dependency required. |
 | **Environment** | `dotenv` (`^17.2.3`) | Server-side `GEMINI_API_KEY` and `APP_URL` loaded from `.env`. |
 
 ---
@@ -140,7 +140,7 @@ flowchart TB
     end
 
     subgraph DATA["DATA LAYER (src/data/*.json)"]
-        CORPUS["corpus.json<br/>(17 pre-chunked sources)"]
+        CORPUS["corpus.json<br/>(18 pre-chunked sources)"]
         TIMELINE["timeline.json"]
         PROJECTS["projects.json"]
         SPACES["spaces.json"]
@@ -284,7 +284,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     DEV["Local dev<br/>npm run dev (tsx server.ts)"] --> LINT["npm run lint<br/>tsc --noEmit"]
-    LINT --> TEST["npm test<br/>node:test (10 tests)"]
+    LINT --> TEST["npm test<br/>node:test (11 tests)"]
     TEST --> BUILD["npm run build<br/>vite build -> dist/"]
     BUILD --> START["NODE_ENV=production<br/>npm start (node server.ts)"]
     START --> DEPLOY["Host / Zip Deploy<br/>Port 3000"]
@@ -298,6 +298,9 @@ flowchart LR
 
 ```text
 tetteh-apotey-archive-2026/
+├── docs/
+│   ├── Design-and-Testing.md               # Architecture, RAG resilience, UI & test summary
+│   └── ai-tooling.md                       # Parallel multi-chat provenance for this archive
 ├── public/
 │   ├── favicon.svg                         # Custom survey-reticle vector icon
 │   ├── screenshots/
@@ -311,7 +314,7 @@ tetteh-apotey-archive-2026/
 │   ├── routes.ts                           # Express router: POST /api/ask, GET /api/health
 │   └── tests/
 │       ├── llm.test.ts                     # Mocked Gemini resilience tests (5 tests)
-│       └── rag.test.ts                     # Retrieval accuracy tests (5 tests)
+│       └── rag.test.ts                     # Retrieval accuracy tests (6 tests)
 ├── src/
 │   ├── components/
 │   │   ├── layout/
@@ -337,7 +340,7 @@ tetteh-apotey-archive-2026/
 │   │   ├── spaces.json                     # All 11 Hugging Face Spaces with dates
 │   │   ├── research.json                   # 3 papers, DOIs, limitations, PDF links
 │   │   ├── methodology.json                # 4 orchestration runs from ai-tooling.md logs
-│   │   └── corpus.json                     # 17 pre-chunked RAG sources with section anchors
+│   │   └── corpus.json                     # 18 pre-chunked RAG sources with section anchors
 │   ├── hooks/
 │   │   ├── useTheme.ts                     # Persisted 5-theme hook + .dark class sync
 │   │   └── useRagAssistant.ts              # Fetch, loading, and structured error state
@@ -380,7 +383,7 @@ tetteh-apotey-archive-2026/
 | `spaces.json` | Dated inventory of all 11 Hugging Face Spaces deployed in 2026. |
 | `research.json` | Three research papers with DOIs (`10.5281/zenodo.25836411` and `10.5281/zenodo.18133088`), abstracts, findings, limitations, and direct `/papers/*.pdf` links. |
 | `methodology.json` | Structured topology runs from the three attached `ai-tooling-*.md` logs (Feb, Mar, Jun 2026) plus the Crisis Analyzer production RAG phase. |
-| `corpus.json` | 17 pre-chunked grounding passages: `{ id, source, sectionAnchor, text }`. |
+| `corpus.json` | 18 pre-chunked grounding passages: `{ id, source, sectionAnchor, text }`. |
 
 ### 3. Backend Core (`server/`)
 
@@ -475,7 +478,7 @@ Answer ONLY from the retrieved archive passages provided in the prompt.
 Cite every factual claim inline using exact bracketed source IDs such as [zenodo:25836411],
 [paper:terrainforge], [paper:terrainforge-dodowa], [paper:terrainforge-audit],
 [proposal:cadastre], [tooling:feb2026], [tooling:mar2026], [tooling:jun2026],
-[capstone:faculty], [project:analyzer], [hf:spaces], [hf:eurosat-may2026],
+[tooling:archive-build-jan2027], [capstone:faculty], [project:analyzer], [hf:spaces], [hf:eurosat-may2026],
 [timeline:aug2026], [timeline:dec2026], [goals:2027], or [numbers:2026].
 Keep the tone factual, concise, and candid — never promotional.
 For straightforward factual or performance questions, answer directly in 2–4 plain sentences
@@ -527,7 +530,7 @@ question about the 2026 archive. Return valid JSON matching the requested schema
 - **Direct terminology & clarification (post-corpus update, prod 12:35):** "What was the false easting discrepancy in Ghana Grid?" → cites `[zenodo:25836411]`, explicitly addresses the `"false easting"` discrepancy in EPSG:2136 (900,000 m vs 274,291.3 m) as a feet-to-metre conversion artifact (900,000 Ghana feet ≈ 274,320 m), **12.1s** (pre-upgrade), confidence: `high`. *(Prior to the terminology sentence, it honestly noted the term was absent and answered at confidence: `medium`.)*
 - **Multi-source synthesis:** "What are Isaac's goals for 2027?" → cites `[goals:2027]`, `[paper:terrainforge]`, and `[proposal:cadastre]`, opens with the zero-surveyor framing, and covers publish / validate / ship / learn / career / habits, confidence: `high`.
 
-### Indexed Corpus Sources (17)
+### Indexed Corpus Sources (18)
 
 | Source ID | Content |
 | :--- | :--- |
@@ -540,6 +543,7 @@ question about the 2026 archive. Return valid JSON matching the requested schema
 | `tooling:feb2026` | Malware Classifier `ai-tooling.md` (14 leaks, 3-chat topology, 97/2/1 split) |
 | `tooling:mar2026` | Acme Policy Assistant `ai-tooling.md` (4-chat topology, 85/10/5 split, 110 chunks) |
 | `tooling:jun2026` | Capstone `ai-tooling.md` (3-chat topology, 80/15/5 split, 150/120/120 hrs) |
+| `tooling:archive-build-jan2027` | This archive's own `docs/ai-tooling.md` (`archive_period: 2026`, `build_period: January 2027`, 4-session workflow, estimated ~60/25/10/5 split, human integration layer) |
 | `capstone:faculty` | Verbatim faculty feedback (4/5 report, 5/5 presentation) and response |
 | `project:analyzer` | Ghana Crisis Geospatial Analyzer v2.4.2 caveats & resilience design |
 | `hf:spaces` | All 11 Hugging Face Spaces with dates and track tags |
@@ -568,7 +572,7 @@ This section mirrors the content rendered in the web app. The DEV post is the na
 | **3 → 4 → 3** | Parallel chat topologies across three documented runs |
 | **47 / 23 / 11** | GitHub repositories / Google AI Studio apps / Hugging Face Spaces |
 | **13M** | Tokens written in AI Studio; 33,866 agent steps |
-| **21 / 10** | Offline-safe tests — **21** in the Crisis Analyzer (separate project); **10** in this archive |
+| **21 / 11** | Offline-safe tests — **21** in the Crisis Analyzer (separate project); **11** in this archive |
 | **103** | Unit tests in ITA-Cadastral-Studio |
 | **43** | Unit tests in TerrainForge |
 | **16 / 216** | Regions / districts in the NADMO safe-haven dataset |
@@ -578,7 +582,7 @@ This section mirrors the content rendered in the web app. The DEV post is the na
 
 ### The Method: Parallel Multi-Chat Orchestration
 
-Four projects, February–June 2026, each documented in its own `ai-tooling.md` at the time of development.
+Four projects, February–June 2026, each documented in its own `ai-tooling.md` at the time of development. This archive was built with the same parallel multi-chat orchestration documented in Feb–Jun 2026 — see [`docs/ai-tooling.md`](docs/ai-tooling.md).
 
 | Project | Date | Chat Topology | Tool Split | Outcome |
 |---|---|---|---|---|
@@ -666,7 +670,7 @@ Profile: [huggingface.co/Tetteh-Apotey](https://huggingface.co/Tetteh-Apotey)
 
 ## 🧪 Testing
 
-All 10 implemented tests are deterministic and offline-safe using Node's built-in test runner (`node:test`). External Gemini calls are mocked.
+All 11 implemented tests are deterministic and offline-safe using Node's built-in test runner (`node:test`). External Gemini calls are mocked.
 
 ```bash
 npm install
@@ -677,7 +681,7 @@ npm test        # node --import tsx --test server/tests/*.test.ts
 | Suite | Tests | Coverage |
 | :--- | :---: | :--- |
 | `server/tests/llm.test.ts` | 5 | Schema parsing & invalid-citation filtering, 503 retry with backoff, 429 fast-fail (no retry), structured `MISSING_API_KEY` error, clean 10s timeout without retry |
-| `server/tests/rag.test.ts` | 5 | Top-1 retrieval accuracy for "false easting discrepancy" (`zenodo:25836411`), "TerrainForge MAE" (`paper:terrainforge`), "Licence No. 520" (`timeline:dec2026`), "EuroSAT ResNet-18" (`hf:eurosat-may2026`), and "limitations or audit checks" (`paper:terrainforge-audit`) |
+| `server/tests/rag.test.ts` | 6 | Top-1 retrieval accuracy for "false easting discrepancy" (`zenodo:25836411`), "TerrainForge MAE" (`paper:terrainforge`), "Licence No. 520" (`timeline:dec2026`), "EuroSAT ResNet-18" (`hf:eurosat-may2026`), "limitations or audit checks" (`paper:terrainforge-audit`), and "how the archive itself was built" (`tooling:archive-build-jan2027`) |
 
 ---
 
@@ -734,7 +738,7 @@ NODE_ENV=production npm start
 - **Geodetic & Statutory Disclaimer:** Software prototypes, coordinate engines, and terrain models documented in this archive are engineering and research artifacts. Official cadastral surveys in Ghana must comply with the Survey Act 1962 (Act 127), Lands Commission Act 2008 (Act 767), and Survey and Mapping Division (SMD) verification standards.
 - **Simulation & Benchmark Caveats:** Climate scenarios in the Ghana Crisis Geospatial Analyzer are stress-test multipliers for planning, not forecasts. TerrainForge validation (`MAE 0.542 m`, `N=34` across 7 regions) includes small local subsets (Aburi N=2, Mim N=2, Bibiani N=1) and one Dodowa escarpment outlier (`6.184 m`), and is distinct from the Analyzer's pre-validation DEM. EuroSAT classification uses a public dataset and does not represent Ghana-specific land-use accuracy.
 - **NDA & Coursework Scope:** Populos Data repository details (`populos-supabase-sandbox`) are omitted under NDA. Acme Policy Assistant documents are synthetic coursework.
-- **AI Assistant Note:** The assistant answers solely from the 17-chunk 2026 archive corpus; always verify claims against linked DOIs and primary repositories.
+- **AI Assistant Note:** The assistant answers solely from the 18-chunk 2026 archive corpus; always verify claims against linked DOIs and primary repositories.
 
 ---
 

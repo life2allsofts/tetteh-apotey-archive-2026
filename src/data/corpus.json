@@ -96,6 +96,12 @@
     "text": "The defining metric Isaac returns to from 2026 is zero — zero licensed surveyors in Ghana currently using his software in the field. 2027 is about turning zero into one. Goals: publish the TerrainForge nationwide paper (drafted July with N=9, expanded August 2026 to N=34 across 7 regions) and extend validation beyond N=34 toward N > 100 with denser sampling along the Aburi/Akwapim escarpment and savannah zones; address the Dodowa boundary outlier (SGGA6/90/69, 6.184 m) with adaptive kriging semivariograms and airborne LiDAR checks; execute the DSR evaluation for ITA-Cadastral-Studio and get v1.0 into another licensed surveyor's office; release ITA-Gh-Surveyor GPS on the Play Store; study formal geodetic computation from first principles, production RAG evaluation, and a systems language (Rust or Go); deliver a first conference talk to surveyors; make one open-source geospatial library contribution; write more and ship less; maintain one 'boring' monitoring pipeline running for 12 months."
   },
   {
+    "id": "tooling:archive-build-jan2027",
+    "source": "Archive ai-tooling.md (Build: Jan 2027 · Subject: 2026)",
+    "sectionAnchor": "method",
+    "text": "How this archive itself was built (tetteh-apotey-archive-2026; archive_period: 2026, build_period: January 2027, source_id: tooling:archive-build-jan2027, documented in docs/ai-tooling.md): built with the same parallel multi-chat orchestration workflow documented across Feb–Jun 2026 projects — four AI sessions under one human integrator and validator. Estimated session interaction shares (approximate estimates of interaction time, not lines of code or token counts): Google AI Studio ~60% (primary build environment: React/Vite codebase, UI components, data files, corpus chunks, grounded RAG integration), DeepSeek chat 1 ~25% (prototyping, README drafting, documentation, validation), DeepSeek chat 3 ~10% (fresh-context debugging and independent defect verification), and ChatGPT chat 1 ~5% (initial 2026 project inventory, suggestions, and final cross-check). The human orchestrator routed tasks, validated every claim against primary sources (papers, DOIs, licence, transcript), corrected factual/date/attribution errors, and decided what belonged in the archive."
+  },
+  {
     "id": "numbers:2026",
     "source": "2026 Summary Metrics",
     "sectionAnchor": "overview",
