@@ -80,7 +80,7 @@ The failures are part of the record: **5+ failed Ghana Grid coordinate converter
 - **Interactive Validation Plates** — inline SVG monograph charts in the hero comparing TerrainForge DEM vs SRTM (N=34 across 7 regions, 5 terrain types) and Ghana Grid (EPSG:2136) coast-to-inland RMS error.
 - **Interactive Timeline** — filterable by category and period (Pre-2026 through Q4), expandable from the pre-MSSE failed converters through the Licence Award (16 December 2026).
 - **Project Deep Dives & Modal Inspector** — filterable cards for ITA-Cadastral-Studio, Gh-CORS-Checker, Crisis Geospatial Analyzer, the Capstone, TerrainForge, Malware Classifier, Acme Policy Assistant, AI-Bible-Mate, the EuroSAT classifiers, Populos Data (NDA), and ITA-Gh-Surveyor GPS, plus a dated table of all 11 Hugging Face Spaces.
-- **Research Citations** — direct links to Zenodo (both v1.0.1 and v1.0.0 DOIs) with one-click DOI copy, Software Heritage, OpenAIRE, and drop-in PDF path references (`public/papers/`).
+- **Research Citations** — direct links to Zenodo (both v1.0.1 and v1.0.0 DOIs) with one-click DOI copy, Software Heritage, OpenAIRE, and direct links to all 4 bundled research PDFs (`public/papers/`).
 - **Grounded Gemini Assistant Drawer** — ask *"How did TerrainForge outperform SRTM?"*, *"What was the false easting discrepancy in Ghana Grid?"*, *"Which 11 Spaces were deployed to Hugging Face?"* — answers generated strictly from `src/data/corpus.json` via `POST /api/ask`, with clickable `[source_id]` chips that scroll to and highlight the referenced section.
 - **Methodology Explorer** — interactive topology switcher documenting the exact parallel multi-chat runs (Generator / Integrator / Debugger; the 4-chat variant; the Frontend/Backend/Deploy variant; and the Analyzer's production RAG architecture) with tool-split bars.
 - **Four-Tier Status Taxonomy** — *Implemented / Demonstrated / Experimentally Validated / Under Development* applied honestly to research and projects.
@@ -335,7 +335,7 @@ tetteh-apotey-archive-2026/
 │   │   ├── timeline.json                   # Chronological events (pre-2026 → Dec 2026)
 │   │   ├── projects.json                   # Featured project records & lessons learned
 │   │   ├── spaces.json                     # All 11 Hugging Face Spaces with dates
-│   │   ├── research.json                   # 3 papers, DOIs, limitations, PDF slots
+│   │   ├── research.json                   # 3 papers, DOIs, limitations, PDF links
 │   │   ├── methodology.json                # 4 orchestration runs from ai-tooling.md logs
 │   │   └── corpus.json                     # 16 pre-chunked RAG sources with section anchors
 │   ├── hooks/
@@ -378,7 +378,7 @@ tetteh-apotey-archive-2026/
 | `timeline.json` | Array of chronological milestones with `date`, `displayDate`, `quarter`, `category`, `statusLabel`, `sourceId`, and expandable `details`. |
 | `projects.json` | Featured works with `category`, `period`, `techStack`, `tier`, `metrics`, `lessons`, `liveUrl`, and `sourceId`. |
 | `spaces.json` | Dated inventory of all 11 Hugging Face Spaces deployed in 2026. |
-| `research.json` | Three research papers with DOIs (`10.5281/zenodo.25836411` and `10.5281/zenodo.18133088`), abstracts, findings, limitations, and drop-in PDF slot paths. |
+| `research.json` | Three research papers with DOIs (`10.5281/zenodo.25836411` and `10.5281/zenodo.18133088`), abstracts, findings, limitations, and direct `/papers/*.pdf` links. |
 | `methodology.json` | Structured topology runs from the three attached `ai-tooling-*.md` logs (Feb, Mar, Jun 2026) plus the Crisis Analyzer production RAG phase. |
 | `corpus.json` | 16 pre-chunked grounding passages: `{ id, source, sectionAnchor, text }`. |
 
@@ -401,7 +401,7 @@ tetteh-apotey-archive-2026/
 | `visuals/HeroPlates.tsx` | Interactive monograph plate toggling between TerrainForge DEM vs SRTM and Ghana Grid RMS SVG visualizations. |
 | `sections/NumbersSection.tsx` | Origin story (5+ failed converters, Jan 2026 units clarification), pull quote, and 12-item metrics ledger. |
 | `sections/TimelineSection.tsx` | Dual-filtered timeline (category + period) with accordion details and source IDs. |
-| `sections/ResearchSection.tsx` | Interactive four-tier taxonomy filter, 3 paper cards, copyable DOIs, QGIS DEM benchmark table, and PDF slot paths. |
+| `sections/ResearchSection.tsx` | Interactive four-tier taxonomy filter, 3 paper cards, copyable DOIs, QGIS DEM benchmark & 10-location Table 2 breakdown, and direct PDF links. |
 | `sections/ProjectsSection.tsx` | Domain-filtered project cards opening `ProjectModal`, plus the full dated table of 11 Hugging Face Spaces. |
 | `sections/MethodSection.tsx` | Interactive topology switcher with live diagram, tool-split bars, solo-vs-team reflection, verbatim faculty critique, and 5-stage AI progression. |
 | `sections/ReflectionSection.tsx` | Professional milestones (Licence No. 520 path), 9 candid lessons ("What I Got Wrong"), and 2027 goals. |
@@ -505,8 +505,11 @@ question about the 2026 archive. Return valid JSON matching the requested schema
 
 ### Observed behavior (live archive)
 
-- **Production mobile verification (Tier 1, pre-Aug-corpus update):** "How did TerrainForge outperform SRTM?" → **1.4s** on mobile, confidence: `high`, cited `[paper:terrainforge]` (returned July N=9 metrics prior to adding the August N=34 corpus update; re-test after redeploy to verify August figures).
-- **Grounded answer with citation (post-upgrade local, pre-Aug-corpus update):** "How did TerrainForge outperform SRTM?" → **3.7s** cold / **1.8s** warm, confidence: `high`, cites `[paper:terrainforge]` with unprompted pilot limitation.
+- **Before/after corpus-driven grounding (verified):**
+  - *Before restart (stale July N=9 index):* asking whether SRTM outperformed TerrainForge returned *"The retrieved archive passages do not show SRTM outperforming TerrainForge…"* — refusal to hallucinate beyond what the index actually held.
+  - *After restart (updated August N=34 corpus):* returned *"In the nationwide validation across 10 locations, SRTM outperformed TerrainForge at 2 locations… Bibiani (0.114 vs 0.353, N=1) and Mim (0.100 vs 0.530, N=2)… 6.184 m escarpment outlier at Dodowa SGGA6/90/69…"*, citing `[paper:terrainforge]` and `[paper:terrainforge-dodowa]`.
+- **Production mobile verification (Tier 1, pre-Aug-corpus update):** "How did TerrainForge outperform SRTM?" → **1.4s** on mobile, confidence: `high`, cited `[paper:terrainforge]`.
+- **Local post-upgrade latency (pre-Aug-corpus update):** **3.7s** cold / **1.8s** warm, confidence: `high`, unprompted pilot limitation.
 - **Cache hit (verified):** repeat query → **0ms**, `cached: true`.
 - **Direct terminology & clarification (post-corpus update, prod 12:35):** "What was the false easting discrepancy in Ghana Grid?" → cites `[zenodo:25836411]`, explicitly addresses the `"false easting"` discrepancy in EPSG:2136 (900,000 m vs 274,291.3 m) as a feet-to-metre conversion artifact (900,000 Ghana feet ≈ 274,320 m), **12.1s** (pre-upgrade), confidence: `high`. *(Prior to the terminology sentence, it honestly noted the term was absent and answered at confidence: `medium`.)*
 - **Multi-source synthesis:** "What are Isaac's goals for 2027?" → cites `[goals:2027]`, `[paper:terrainforge]`, and `[proposal:cadastre]`, opens with the zero-surveyor framing, and covers publish / validate / ship / learn / career / habits, confidence: `high`.
@@ -517,7 +520,7 @@ question about the 2026 archive. Return valid JSON matching the requested schema
 | :--- | :--- |
 | `zenodo:25836411` | Grid optimization paper v1.0.1 abstract + key findings (units clarification) |
 | `zenodo:18133088` | Grid optimization paper v1.0.0 original release traceability |
-| `paper:terrainforge` | TerrainForge August 2026 nationwide validation (N=34, 10 locations, 7 regions, 5 terrain types, Table 2 & 3 metrics vs SRTM) |
+| `paper:terrainforge` | TerrainForge August 2026 nationwide validation (N=34, 10 locations, 7 regions, Table 2 & 3 metrics vs SRTM; includes July `2.620 m` vs August `2.280 m` Accra SRTM note) |
 | `paper:terrainforge-dodowa` | TerrainForge §6.2 Dodowa escarpment outlier analysis (`SGGA6/90/69`, 6.184 m residual vs `< 0.551 m` siblings) |
 | `proposal:cadastre` | ITA-Cadastral-Studio DSR proposal, v3.3.7, 103 tests, non-claim |
 | `tooling:feb2026` | Malware Classifier `ai-tooling.md` (14 leaks, 3-chat topology, 97/2/1 split) |
@@ -684,14 +687,16 @@ npm run build
 NODE_ENV=production npm start
 ```
 
-### Adding Screenshots & Research PDFs
+### Bundled Research PDFs & Screenshots
 
 > **Required before submission:** Include at least one screenshot **or** a demo video link in your DEV post.
 
-Before testing or deploying locally, drop optional assets into:
-
-- `public/screenshots/` — e.g. `hero-qgis-validation.png`, `analyzer-results.png`, `cadastral-plan-sheet.png`
-- `public/papers/` — `grid-optimization-v1.0.1.pdf`, `terrainforge-nationwide-2026.pdf`, `ita-cadastral-dsr-proposal.pdf`
+- `public/papers/` (bundled and linked directly from the Research section):
+  - `grid-optimization-v1.0.1.pdf` (12 pp.)
+  - `terrainforge-draft-july-2026.pdf` (13 pp., N=9 pilot draft)
+  - `terrainforge-draft-august-2026.pdf` (18 pp., N=34 nationwide validation)
+  - `ita-cadastral-dsr-proposal.pdf` (8 pp., DSR proposal)
+- `public/screenshots/` — optional drop-in screenshots (`hero-qgis-validation.png`, `analyzer-results.png`, `cadastral-plan-sheet.png`).
 
 ---
 

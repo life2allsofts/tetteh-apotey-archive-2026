@@ -229,15 +229,24 @@ export function ResearchSection() {
                     ) : (
                       <div className="rounded-md border p-4" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-subtle)' }}>
                         <p className="text-xs font-semibold" style={{ color: 'var(--text)' }}>
-                          Methodological note &amp; PDF slot
+                          Methodological note
                         </p>
                         <p className="mt-2 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                           {paper.limitations}
                         </p>
-                        <p className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                          <FileText className="h-3.5 w-3.5 shrink-0" />
-                          Drop PDF at {paper.pdfPlaceholder}
-                        </p>
+                        {paper.pdfUrl && (
+                          <a
+                            href={paper.pdfUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-3 inline-flex min-h-[34px] items-center gap-1.5 text-xs font-medium underline underline-offset-4 transition-opacity hover:opacity-80"
+                            style={{ color: 'var(--accent)' }}
+                          >
+                            <FileText className="h-3.5 w-3.5 shrink-0" />
+                            {paper.pdfLabel ?? 'Read PDF'}
+                            <ExternalLink className="h-3 w-3 shrink-0" />
+                          </a>
+                        )}
                       </div>
                     )}
                   </div>
@@ -247,14 +256,9 @@ export function ResearchSection() {
                   <div className="mt-4 space-y-3">
                     <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                       Limitation: {paper.limitations}
-                      {paper.pdfUrl ? ' ' : (
-                        <>
-                          {' '}· PDF slot: <span className="font-mono">{paper.pdfPlaceholder}</span>
-                        </>
-                      )}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-4 text-xs">
+                    <div className="flex flex-wrap items-center gap-5 text-xs">
                       {paper.pdfUrl && (
                         <a
                           href={paper.pdfUrl}
@@ -264,7 +268,20 @@ export function ResearchSection() {
                           style={{ color: 'var(--accent)' }}
                         >
                           <FileText className="h-3.5 w-3.5 shrink-0" />
-                          Read August 2026 PDF (18 pp.)
+                          {paper.pdfLabel ?? 'Read August 2026 PDF (18 pp.)'}
+                          <ExternalLink className="h-3 w-3 shrink-0" />
+                        </a>
+                      )}
+                      {paper.secondaryPdfUrl && (
+                        <a
+                          href={paper.secondaryPdfUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[34px] items-center gap-1.5 font-medium underline underline-offset-4 transition-opacity hover:opacity-80"
+                          style={{ color: 'var(--text-secondary)' }}
+                        >
+                          <FileText className="h-3.5 w-3.5 shrink-0" />
+                          {paper.secondaryPdfLabel ?? 'Read July 2026 pilot draft (13 pp.)'}
                           <ExternalLink className="h-3 w-3 shrink-0" />
                         </a>
                       )}

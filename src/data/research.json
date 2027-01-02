@@ -22,7 +22,9 @@
     "limitations": "Editorial update v1.0.1 specifically corrected the units framing rather than allowing a misleading parameter-error framing to stand.",
     "tier": "experimentally-validated",
     "sourceId": "zenodo:25836411",
-    "pdfPlaceholder": "public/papers/grid-optimization-v1.0.1.pdf"
+    "pdfPlaceholder": "public/papers/grid-optimization-v1.0.1.pdf",
+    "pdfUrl": "/papers/grid-optimization-v1.0.1.pdf",
+    "pdfLabel": "Read v1.0.1 PDF (12 pp.)"
   },
   {
     "id": "paper-terrainforge",
@@ -42,8 +44,11 @@
     "limitations": "While N=34 spans 7 regions and 5 terrain types, local subsets at Aburi (N=2), Mim (N=2), and Bibiani (N=1) are small. At Dodowa, benchmark SGGA6/90/69 produced a localized 6.184 m escarpment-boundary outlier (other three Dodowa nodes < 0.551 m). Pure IDW shows elevated uncertainty across sharp unsampled transitions; 2027 targets N > 100 with adaptive kriging.",
     "tier": "experimentally-validated",
     "sourceId": "paper:terrainforge",
-    "pdfPlaceholder": "public/papers/terrainforge-nationwide-2026.pdf",
-    "pdfUrl": "/assets/aistudio/A_Survey-Constrained_Computational_Terrain_Model_for_Ghana-_Nationwide_Validation_Across_7_Regions_2308924f.pdf"
+    "pdfPlaceholder": "public/papers/terrainforge-draft-august-2026.pdf",
+    "pdfUrl": "/papers/terrainforge-draft-august-2026.pdf",
+    "pdfLabel": "Read August 2026 PDF (18 pp.)",
+    "secondaryPdfUrl": "/papers/terrainforge-draft-july-2026.pdf",
+    "secondaryPdfLabel": "Read July 2026 pilot draft (13 pp.)"
   },
   {
     "id": "paper-cadastre-dsr",
@@ -63,6 +68,8 @@
     "limitations": "Physical printing remains under development. A working application is not automatically a validated research contribution.",
     "tier": "under-development",
     "sourceId": "proposal:cadastre",
-    "pdfPlaceholder": "public/papers/ita-cadastral-dsr-proposal.pdf"
+    "pdfPlaceholder": "public/papers/ita-cadastral-dsr-proposal.pdf",
+    "pdfUrl": "/papers/ita-cadastral-dsr-proposal.pdf",
+    "pdfLabel": "Read DSR proposal PDF (8 pp.)"
   }
 ]

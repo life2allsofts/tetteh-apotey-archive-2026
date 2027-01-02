@@ -79,6 +79,9 @@ export interface ResearchPaper {
   sourceId: string;
   pdfPlaceholder: string;
   pdfUrl?: string;
+  pdfLabel?: string;
+  secondaryPdfUrl?: string;
+  secondaryPdfLabel?: string;
 }
 
 export interface ChatNode {
