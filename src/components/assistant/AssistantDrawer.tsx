@@ -12,14 +12,31 @@ const DEFAULT_DRAWER_WIDTH = 520;
 const MIN_DRAWER_WIDTH = 380;
 const EXPAND_THRESHOLD_PX = 640;
 
-const STRUCTURED_LABEL_RE = /(?:^|\s)((?:Direct answer|Evidence|Exceptions|Interpretation|Caveat):)\s+/g;
+const STRUCTURED_LABEL_NAMES = 'Direct answer|Evidence|Exceptions|Interpretation|Caveat';
+const STRUCTURED_LABEL_RE = new RegExp(
+  `(?:(?:^|\\n)[ \\t]*(?:[-•*]\\s+)?|(?<=[.!?\\]])[ \\t]+(?:[-•*]\\s+)?)(?:\\*\\*)?(${STRUCTURED_LABEL_NAMES})(?:\\*\\*)?:(?:\\*\\*)?[ \\t]*`,
+  'gi'
+);
 
 interface StructuredSection {
   label?: string;
   body: string;
 }
 
-function parseStructuredAnswer(text: string): StructuredSection[] {
+function normalizeStructuredInput(text: string): string {
+  // Collapse standalone bullet lines (e.g. "-\n\nDirect answer:") and strip blank-line noise before labels
+  return text
+    .replace(/\r\n/g, '\n')
+    .replace(
+      new RegExp(`^[ \\t]*[-•*][ \\t]*\\n+(?=(?:[-•*][ \\t]+)?(?:\\*\\*)?(?:${STRUCTURED_LABEL_NAMES})(?:\\*\\*)?:)`, 'gim'),
+      ''
+    )
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function parseStructuredAnswer(rawText: string): StructuredSection[] {
+  const text = normalizeStructuredInput(rawText);
   const matches = Array.from(text.matchAll(STRUCTURED_LABEL_RE));
   if (matches.length === 0) {
     return [{ body: text }];
@@ -28,7 +45,10 @@ function parseStructuredAnswer(text: string): StructuredSection[] {
   const sections: StructuredSection[] = [];
   const firstMatch = matches[0];
   if (firstMatch.index && firstMatch.index > 0) {
-    const intro = text.slice(0, firstMatch.index).trim();
+    const intro = text
+      .slice(0, firstMatch.index)
+      .replace(/\s*[-•*]\s*$/, '')
+      .trim();
     if (intro) {
       sections.push({ body: intro });
     }
@@ -38,7 +58,10 @@ function parseStructuredAnswer(text: string): StructuredSection[] {
     const current = matches[i];
     const startIndex = (current.index ?? 0) + current[0].length;
     const endIndex = i + 1 < matches.length ? matches[i + 1].index ?? text.length : text.length;
-    const body = text.slice(startIndex, endIndex).trim();
+    const body = text
+      .slice(startIndex, endIndex)
+      .replace(/\s*[-•*]\s*$/, '')
+      .trim();
     if (body) {
       sections.push({ label: current[1], body });
     }
@@ -408,19 +431,24 @@ export function AssistantDrawer({ open, onClose, onNavigateToSection }: Assistan
                     }}
                   >
                     {msg.role === 'assistant' ? (
-                      <div className="space-y-2">
-                        {parseStructuredAnswer(msg.text).map((section, idx) => (
-                          <p key={idx} className="whitespace-pre-wrap">
-                            {section.label ? (
-                              <>
-                                <strong className="font-semibold" style={{ color: 'var(--text)' }}>
-                                  {section.label}
-                                </strong>{' '}
-                              </>
-                            ) : null}
-                            {section.body}
-                          </p>
-                        ))}
+                      <div className="space-y-3">
+                        {parseStructuredAnswer(msg.text).map((section, idx) =>
+                          section.label ? (
+                            <div key={idx} className="space-y-1">
+                              <p
+                                className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em]"
+                                style={{ color: 'var(--text-muted)' }}
+                              >
+                                {section.label}
+                              </p>
+                              <p className="whitespace-pre-wrap">{section.body}</p>
+                            </div>
+                          ) : (
+                            <p key={idx} className="whitespace-pre-wrap">
+                              {section.body}
+                            </p>
+                          )
+                        )}
                       </div>
                     ) : (
                       <p className="whitespace-pre-wrap">{msg.text}</p>

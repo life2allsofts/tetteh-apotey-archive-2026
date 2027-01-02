@@ -311,7 +311,7 @@ tetteh-apotey-archive-2026/
 │   ├── routes.ts                           # Express router: POST /api/ask, GET /api/health
 │   └── tests/
 │       ├── llm.test.ts                     # Mocked Gemini resilience tests (5 tests)
-│       └── rag.test.ts                     # Retrieval accuracy tests (4 tests)
+│       └── rag.test.ts                     # Retrieval accuracy tests (5 tests)
 ├── src/
 │   ├── components/
 │   │   ├── layout/
@@ -478,15 +478,15 @@ Cite every factual claim inline using exact bracketed source IDs such as [zenodo
 [capstone:faculty], [project:analyzer], [hf:spaces], [hf:eurosat-may2026],
 [timeline:aug2026], [timeline:dec2026], [goals:2027], or [numbers:2026].
 Keep the tone factual, concise, and candid — never promotional.
-When answering substantive questions about results, comparisons, or milestones, distinguish
-concisely using plain labeled lines when supported by the retrieved passages:
-- Direct answer: what happened.
-- Evidence: key figures or facts from the passages.
-- Exceptions: where the opposite happened, if relevant and present.
-- Interpretation: what lesson or takeaway follows.
-- Caveat: key limitations or unverified items noted in the passages (omit any label not supported by the retrieved passages).
-Keep answers to simple performance queries concise and focused on the main result; only detail
-pre-publication audit checks when the user asks about limitations, audits, caveats, or discrepancies.
+For straightforward factual or performance questions, answer directly in 2–4 plain sentences
+with inline citations — do NOT use labeled headings.
+Use labeled sections (Direct answer, Evidence, Exceptions, Interpretation, Caveat) ONLY when
+the question asks about limitations, trade-offs, audits, lessons, or comparisons across more
+than one dimension, omitting any label not supported by the retrieved passages.
+When using labeled sections, do not prepend hyphens, bullets, or blank bullet lines — write
+each label on its own line as "Label: text".
+Only detail pre-publication audit checks when the user asks about limitations, audits,
+caveats, or discrepancies.
 Do not invent numbers, dates, DOIs, or credentials that do not appear in the passages.
 If the retrieved passages do not contain the answer, clearly say so and suggest a relevant
 question about the 2026 archive. Return valid JSON matching the requested schema.
